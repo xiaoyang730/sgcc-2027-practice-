@@ -1,8 +1,8 @@
 const DATA_URL = './data/questions.json?v=20';
-const COMPUTER_BASICS_URL = './data/computer-basics.json?v=23';
+const COMPUTER_BASICS_URL = './data/computer-basics.json?v=24';
 const COMPUTER_QUIZ_URL = './data/computer-quiz.json';
-const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=23';
-const MATH_BASICS_URL = './data/math-basics.json?v=23';
+const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=24';
+const MATH_BASICS_URL = './data/math-basics.json?v=24';
 const REVIEW_TOPICS_URL = './data/review-topics.json';
 const STORAGE_KEY = 'sgcc-question-progress-v1';
 const REVIEW_CATEGORY_ORDER = ['单选', '多选两选', '多选三选', '多选全选', '判断对', '判断错'];
@@ -58,6 +58,7 @@ let questions = [];
 let metadata = {};
 let defaultComputerBasics = [];
 let defaultPowerSystemBasics = [];
+let defaultMathBasics = [];
 let computerBasics = [];
 let powerSystemBasics = [];
 let mathBasics = [];
@@ -131,7 +132,8 @@ function createKnowledgeUid(moduleKey) {
 
 function normalizeKnowledgeItems(items, defaultItems = [], moduleKey = 'computer') {
   const defaultById = new Map(defaultItems.map(item => [Number(item.id), item]));
-  const validChapters = new Set(getKnowledgeChapters(moduleKey).map(chapter => chapter.key));
+  const validChapters = new Set((moduleKey === 'math' ? mathSubjects.flatMap(subject => subject.chapters) : getKnowledgeChapters(moduleKey)).map(chapter => chapter.key));
+  const validSubjects = new Set(mathSubjects.map(subject => subject.key));
   return items.map((item, index) => {
     const fallbackDefault = defaultItems[index];
     const sourceId = Object.prototype.hasOwnProperty.call(item, 'sourceId')
@@ -141,16 +143,21 @@ function normalizeKnowledgeItems(items, defaultItems = [], moduleKey = 'computer
     const title = String(item.title || '').trim();
     const content = String(item.content || '').trim();
     const chapter = validChapters.has(item.chapter) ? item.chapter : (defaultItem?.chapter || '');
+    const subject = moduleKey === 'math'
+      ? (validSubjects.has(item.subject) ? item.subject : (defaultItem?.subject || mathSubjects.find(candidate => candidate.chapters.some(candidateChapter => candidateChapter.key === chapter))?.key || mathSubjects[0]?.key || ''))
+      : null;
     return {
       id: index + 1,
       uid: item.uid || (sourceId !== null && sourceId !== undefined ? `${moduleKey}-source-${sourceId}` : legacyKnowledgeUid(moduleKey, index, title, content)),
+      stableId: item.stableId || defaultItem?.stableId || null,
       title,
       content,
       sourceId,
       custom: Boolean(item.custom),
       chapter,
+      subject,
     };
-  }).filter(item => item.title && item.content);
+  }).filter(item => item.title && (moduleKey === 'math' || item.content));
 }
 
 function loadKnowledgeLibrary(key, defaultItems) {
@@ -166,7 +173,8 @@ function loadKnowledgeLibrary(key, defaultItems) {
     if (item.chapter) return;
     const previous = normalized.slice(0, index).reverse().find(candidate => candidate.chapter);
     const next = normalized.slice(index + 1).find(candidate => candidate.chapter);
-    item.chapter = previous?.chapter || next?.chapter || getKnowledgeChapters(key)[0].key;
+    const fallbackChapters = key === 'math' ? mathSubjects.flatMap(subject => subject.chapters) : getKnowledgeChapters(key);
+    item.chapter = previous?.chapter || next?.chapter || fallbackChapters[0]?.key || '';
   });
   const represented = new Set(normalized.filter(item => item.sourceId !== null && item.sourceId !== undefined).map(item => Number(item.sourceId)));
   defaults.forEach(defaultItem => {
@@ -179,19 +187,21 @@ function loadKnowledgeLibrary(key, defaultItems) {
 }
 
 function reloadKnowledgeLibraries() {
-  computerBasics = normalizeKnowledgeItems(defaultComputerBasics.map((item, index) => ({ ...item, id: index + 1, sourceId: item.id, custom: false })), defaultComputerBasics, 'computer');
-  powerSystemBasics = normalizeKnowledgeItems(defaultPowerSystemBasics.map((item, index) => ({ ...item, id: index + 1, sourceId: item.id, custom: false })), defaultPowerSystemBasics, 'powerSystem');
+  computerBasics = loadKnowledgeLibrary('computer', defaultComputerBasics);
+  powerSystemBasics = loadKnowledgeLibrary('powerSystem', defaultPowerSystemBasics);
+  mathBasics = loadKnowledgeLibrary('math', defaultMathBasics);
 }
 
 function saveKnowledgeLibrary(key, items) {
   if (!progress.knowledgeLibraries) progress.knowledgeLibraries = {};
-  const defaults = key === 'computer' ? defaultComputerBasics : defaultPowerSystemBasics;
+  const defaults = key === 'computer' ? defaultComputerBasics : (key === 'powerSystem' ? defaultPowerSystemBasics : defaultMathBasics);
   const normalized = normalizeKnowledgeItems(items, defaults, key);
   const existing = progress.knowledgeLibraries[key];
   const deletedSourceIds = Array.isArray(existing) ? [] : (existing?.deletedSourceIds || []);
   progress.knowledgeLibraries[key] = { schemaVersion: 2, items: normalized, deletedSourceIds };
   if (key === 'computer') computerBasics = normalized;
-  else powerSystemBasics = normalized;
+  else if (key === 'powerSystem') powerSystemBasics = normalized;
+  else mathBasics = normalized;
   saveProgress();
 }
 
@@ -302,15 +312,15 @@ function renderHome() {
       </button>
       <button class="mode-card" id="computerBasics">
         <span class="mode-icon">机</span><h3>计算机基础（${computerBasics.length}条）</h3>
-        <p>按5章逐条学习并随机测试；知识点由桌面TXT统一同步。</p>
+        <p>按5章逐条学习并随机测试；支持手机修改、新增和删除。</p>
       </button>
       <button class="mode-card" id="powerSystemBasics">
         <span class="mode-icon">系</span><h3>电力系统基础（${powerSystemBasics.length}条）</h3>
-        <p>原有76条资料按6章逐条学习；知识点由桌面TXT统一同步。</p>
+        <p>原有76条资料按6章逐条学习；支持手机修改、新增和删除。</p>
       </button>
       <button class="mode-card" id="mathBasics">
         <span class="mode-icon">数</span><h3>数学基础（${mathBasics.length}条）</h3>
-        <p>按4个学科、23个章节逐条学习；保留桌面TXT原有内容。</p>
+        <p>按高数、线代、概率论和应用实践4类连续学习；支持手机编辑。</p>
       </button>
     </section>
     <div class="section-title"><div><h2>快速入口</h2><p>按错误频率优先</p></div></div>
@@ -351,7 +361,7 @@ function renderComputerHub() {
   setHeader(true);
   const summary = computerQuizSummary();
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">计算机基础专项</p><h1>分章节学习，再随机检验</h1><p>当前共${computerBasics.length}条，知识点分为5章；网站只读，内容由桌面TXT统一同步。随机测试仍依据原始57条题库。</p></section>
+    <section class="hero"><p class="eyebrow">计算机基础专项</p><h1>分章节学习，再随机检验</h1><p>当前共${computerBasics.length}条，知识点分为5章；支持在手机上修改、新增、删除和调整章节。随机测试仍依据原始57条题库。</p></section>
     <section class="mode-grid computer-mode-grid">
       <button class="mode-card" id="computerStudy">
         <span class="mode-icon">学</span><h3>知识点学习</h3>
@@ -370,7 +380,7 @@ function renderPowerSystemHub() {
   view = { ...view, screen: 'powerSystemHub', selected: new Set(), answered: false };
   setHeader(true);
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">电力系统基础专项</p><h1>分章节掌握电力系统基础</h1><p>当前共${powerSystemBasics.length}条，知识点分为6章；网站只读，内容由桌面TXT统一同步。含“待核对”的原始标记。</p></section>
+    <section class="hero"><p class="eyebrow">电力系统基础专项</p><h1>分章节掌握电力系统基础</h1><p>当前共${powerSystemBasics.length}条，知识点分为6章；支持在手机上修改、新增、删除和调整章节。含“待核对”的原始标记。</p></section>
     <section class="mode-grid computer-mode-grid">
       <button class="mode-card" id="powerSystemStudy">
         <span class="mode-icon">学</span><h3>知识点学习</h3>
@@ -385,19 +395,20 @@ function renderMathSubjects() {
   setHeader(true);
   const cards = mathSubjects.map(subject => {
     const count = mathBasics.filter(item => item.subject === subject.key).length;
-    const chapterCount = subject.chapters.length;
     return `<button class="category-card knowledge-chapter-card" data-math-subject="${subject.key}" ${count ? '' : 'disabled'}>
       <div class="category-top"><h3>${escapeHtml(subject.label)}</h3><span class="category-count">${count}条</span></div>
-      <p class="knowledge-chapter-description">${chapterCount}个章节</p>
+      <p class="knowledge-chapter-description">点击后直接逐条学习</p>
     </button>`;
   }).join('');
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">数学基础</p><h1>先选学科，再选章节</h1><p>共${mathBasics.length}条，按4个学科、23个章节整理；网站只读，内容由桌面“数学.txt”同步。</p></section>
-    <div class="section-title"><div><h2>4个学科</h2><p>空章节会保留，并在章节页显示为0条</p></div></div>
-    <section class="category-grid knowledge-chapter-grid">${cards}</section>`;
+    <section class="hero"><p class="eyebrow">数学基础</p><h1>选择学习分类</h1><p>共${mathBasics.length}条；只按4个一级分类进入，原章节名称保留为知识点标签。支持手机修改、新增和删除。</p></section>
+    <div class="section-title"><div><h2>4个分类</h2><p>进入后使用上一条、下一条连续学习</p></div></div>
+    <section class="category-grid knowledge-chapter-grid">${cards}</section>
+    <button id="restoreMathKnowledge" class="button button-secondary full-width-button">恢复数学基础默认内容</button>`;
   app.querySelectorAll('[data-math-subject]').forEach(button => button.addEventListener('click', () => {
-    renderKnowledgeChapters('math', button.dataset.mathSubject);
+    renderKnowledgePoint('math', null, 0, button.dataset.mathSubject);
   }));
+  app.querySelector('#restoreMathKnowledge').addEventListener('click', restoreKnowledgeDefaults);
 }
 
 function renderKnowledgeInline(text = '') {
@@ -455,7 +466,7 @@ function getKnowledgeModule(moduleKey) {
       key: 'math',
       label: '数学基础',
       items: mathBasics,
-      defaults: mathBasics,
+      defaults: defaultMathBasics,
     };
   }
   if (moduleKey === 'powerSystem') {
@@ -475,14 +486,14 @@ function getKnowledgeModule(moduleKey) {
 }
 
 function renderKnowledgeChapters(moduleKey = 'computer', subjectKey = null) {
-  if (moduleKey === 'math' && !subjectKey) {
+  if (moduleKey === 'math') {
     renderMathSubjects();
     return;
   }
   const module = getKnowledgeModule(moduleKey);
-  const subject = moduleKey === 'math' ? getKnowledgeSubject(subjectKey) : null;
-  const chapters = getKnowledgeChapters(moduleKey, subject?.key);
-  view = { ...view, screen: 'knowledgeChapters', knowledgeModule: moduleKey, knowledgeSubject: subject?.key || null, knowledgeChapter: null, knowledgeChapterIndex: 0 };
+  const subject = null;
+  const chapters = getKnowledgeChapters(moduleKey);
+  view = { ...view, screen: 'knowledgeChapters', knowledgeModule: moduleKey, knowledgeSubject: null, knowledgeChapter: null, knowledgeChapterIndex: 0 };
   setHeader(true);
   const cards = chapters.map(chapter => {
     const count = module.items.filter(item => item.chapter === chapter.key).length;
@@ -492,54 +503,73 @@ function renderKnowledgeChapters(moduleKey = 'computer', subjectKey = null) {
     </button>`;
   }).join('');
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">${module.label}${subject ? ` · ${escapeHtml(subject.label)}` : ''}</p><h1>选择学习章节</h1><p>${subject ? `本学科共${module.items.filter(item => item.subject === subject.key).length}条` : `共${module.items.length}条`}；知识点由桌面TXT统一同步，网站内只读。</p></section>
+    <section class="hero"><p class="eyebrow">${module.label}</p><h1>选择学习章节</h1><p>共${module.items.length}条；新增知识点默认归入当前章节，也可以在编辑时调整章节。</p></section>
     <div class="section-title"><div><h2>${chapters.length}个章节</h2><p>章节内使用上一条、下一条切换</p></div></div>
-    <section class="category-grid knowledge-chapter-grid">${cards}</section>`;
+    <section class="category-grid knowledge-chapter-grid">${cards}</section>
+    <button id="restoreKnowledgeFromChapters" class="button button-secondary full-width-button">恢复${module.label}默认内容</button>`;
   app.querySelectorAll('[data-knowledge-chapter]').forEach(button => button.addEventListener('click', () => {
     renderKnowledgePoint(moduleKey, button.dataset.knowledgeChapter, 0, subject?.key || null);
   }));
+  app.querySelector('#restoreKnowledgeFromChapters').addEventListener('click', restoreKnowledgeDefaults);
 }
 
 function getKnowledgeChapterItems(moduleKey, chapterKey) {
   return getKnowledgeModule(moduleKey).items.filter(item => item.chapter === chapterKey);
 }
 
+function getKnowledgeSequence(moduleKey, chapterKey = null, subjectKey = null) {
+  const module = getKnowledgeModule(moduleKey);
+  if (moduleKey === 'math') return module.items.filter(item => item.subject === subjectKey);
+  return module.items.filter(item => item.chapter === chapterKey);
+}
+
 function renderKnowledgePoint(moduleKey = 'computer', chapterKey = null, chapterIndex = 0, subjectKey = null) {
   const module = getKnowledgeModule(moduleKey);
   const resolvedSubject = moduleKey === 'math' ? getKnowledgeSubject(subjectKey || view.knowledgeSubject || module.items[0]?.subject) : null;
-  const resolvedChapter = getKnowledgeChapter(moduleKey, chapterKey || module.items[0]?.chapter, resolvedSubject?.key);
-  const chapterItems = getKnowledgeChapterItems(moduleKey, resolvedChapter.key);
-  if (!chapterItems.length) {
-    renderKnowledgeChapters(moduleKey, resolvedSubject?.key || null);
-    showToast('该章节暂无知识点');
+  const resolvedChapter = moduleKey === 'math' ? null : getKnowledgeChapter(moduleKey, chapterKey || module.items[0]?.chapter);
+  const sequence = getKnowledgeSequence(moduleKey, resolvedChapter?.key || null, resolvedSubject?.key || null);
+  if (!sequence.length) {
+    moduleKey === 'math' ? renderMathSubjects() : renderKnowledgeChapters(moduleKey);
+    showToast(moduleKey === 'math' ? '该分类暂无知识点' : '该章节暂无知识点');
     return;
   }
-  const safeIndex = Math.max(0, Math.min(chapterIndex, chapterItems.length - 1));
-  const point = chapterItems[safeIndex];
+  const safeIndex = Math.max(0, Math.min(chapterIndex, sequence.length - 1));
+  const point = sequence[safeIndex];
+  const pointChapter = moduleKey === 'math' ? getKnowledgeChapter('math', point.chapter, resolvedSubject.key) : resolvedChapter;
   const moduleIndex = module.items.findIndex(item => item.uid === point.uid);
-  view = { ...view, screen: 'knowledge', knowledgeModule: moduleKey, knowledgeSubject: resolvedSubject?.key || null, knowledgeChapter: resolvedChapter.key, knowledgeChapterIndex: safeIndex, knowledgeIndex: moduleIndex };
+  view = { ...view, screen: 'knowledge', knowledgeModule: moduleKey, knowledgeSubject: resolvedSubject?.key || null, knowledgeChapter: point.chapter, knowledgeChapterIndex: safeIndex, knowledgeIndex: moduleIndex };
   setHeader(true);
   app.innerHTML = `
     <div class="toolbar">
-      <div class="toolbar-left"><span class="pill">${module.label}</span>${resolvedSubject ? `<span class="pill">${escapeHtml(resolvedSubject.label)}</span>` : ''}<span class="pill">${escapeHtml(resolvedChapter.label)}</span><span class="pill">${safeIndex + 1}/${chapterItems.length}</span></div>
+      <div class="toolbar-left"><span class="pill">${module.label}</span>${resolvedSubject ? `<span class="pill">${escapeHtml(resolvedSubject.label)}</span>` : ''}<span class="pill">${escapeHtml(pointChapter?.label || '未分类')}</span><span class="pill">${safeIndex + 1}/${sequence.length}</span></div>
+      <div class="toolbar-right knowledge-tools">
+        <button id="editKnowledge" class="mini-button">修改本条</button>
+        <button id="insertKnowledge" class="mini-button">在本条后插入</button>
+        <button id="deleteKnowledge" class="mini-button danger-mini-button">删除本条</button>
+        <button id="restoreKnowledge" class="mini-button">恢复默认</button>
+      </div>
     </div>
     <article class="question-card knowledge-card">
-      <div class="question-head"><span class="question-number">本章第 ${safeIndex + 1} 条</span><span class="difficulty">${escapeHtml(point.stableId || '逐条学习')}</span></div>
+      <div class="question-head"><span class="question-number">${moduleKey === 'math' ? '本分类' : '本章'}第 ${safeIndex + 1} 条</span><span class="difficulty">${escapeHtml(point.custom ? '新增知识点' : (point.stableId || '逐条学习'))}</span></div>
       <h2>${escapeHtml(point.title)}</h2>
       ${point.content ? `<div class="knowledge-content">${renderKnowledgeContent(point.content)}</div>` : ''}
       <div class="knowledge-nav">
         <button id="previousKnowledge" class="button button-secondary" ${safeIndex === 0 ? 'disabled' : ''}>上一条</button>
-        <button id="nextKnowledge" class="button button-primary" ${safeIndex === chapterItems.length - 1 ? 'disabled' : ''}>下一条</button>
+        <button id="nextKnowledge" class="button button-primary" ${safeIndex === sequence.length - 1 ? 'disabled' : ''}>下一条</button>
       </div>
     </article>`;
   app.querySelector('#previousKnowledge').addEventListener('click', previousKnowledgePoint);
   app.querySelector('#nextKnowledge').addEventListener('click', nextKnowledgePoint);
+  app.querySelector('#editKnowledge').addEventListener('click', () => openKnowledgeEditor('edit'));
+  app.querySelector('#insertKnowledge').addEventListener('click', () => openKnowledgeEditor('insert'));
+  app.querySelector('#deleteKnowledge').addEventListener('click', deleteKnowledgePoint);
+  app.querySelector('#restoreKnowledge').addEventListener('click', restoreKnowledgeDefaults);
 }
 
 function nextKnowledgePoint() {
-  const items = getKnowledgeChapterItems(view.knowledgeModule, view.knowledgeChapter);
+  const items = getKnowledgeSequence(view.knowledgeModule, view.knowledgeChapter, view.knowledgeSubject);
   if (view.knowledgeChapterIndex >= items.length - 1) {
-    showToast('已经是本章最后一条');
+    showToast(view.knowledgeModule === 'math' ? '已经是本分类最后一条' : '已经是本章最后一条');
     return;
   }
   renderKnowledgePoint(view.knowledgeModule, view.knowledgeChapter, view.knowledgeChapterIndex + 1, view.knowledgeSubject);
@@ -548,7 +578,7 @@ function nextKnowledgePoint() {
 
 function previousKnowledgePoint() {
   if (view.knowledgeChapterIndex <= 0) {
-    showToast('已经是本章第一条');
+    showToast(view.knowledgeModule === 'math' ? '已经是本分类第一条' : '已经是本章第一条');
     return;
   }
   renderKnowledgePoint(view.knowledgeModule, view.knowledgeChapter, view.knowledgeChapterIndex - 1, view.knowledgeSubject);
@@ -560,21 +590,24 @@ function openKnowledgeEditor(mode) {
   const current = module.items[view.knowledgeIndex];
   if (!current) return;
   const isInsert = mode === 'insert';
-  const chapters = getKnowledgeChapters(module.key);
+  const isMath = module.key === 'math';
+  const chapters = isMath ? [] : getKnowledgeChapters(module.key);
+  const locationSelector = isMath
+    ? `<label class="field-label" for="knowledgeSubject">所属分类</label><select id="knowledgeSubject" class="select random-select">${mathSubjects.map(subject => `<option value="${subject.key}" ${subject.key === current.subject ? 'selected' : ''}>${escapeHtml(subject.label)}</option>`).join('')}</select>`
+    : `<label class="field-label" for="knowledgeChapter">所属章节</label><select id="knowledgeChapter" class="select random-select">${chapters.map(chapter => `<option value="${chapter.key}" ${chapter.key === current.chapter ? 'selected' : ''}>${escapeHtml(chapter.label)}</option>`).join('')}</select>`;
   const existing = document.querySelector('#knowledgeEditorDialog');
   if (existing) existing.remove();
   const dialog = document.createElement('dialog');
   dialog.id = 'knowledgeEditorDialog';
   dialog.innerHTML = `<div class="dialog-body">
-    <h2>${isInsert ? `在本章第${view.knowledgeChapterIndex + 1}条后插入` : `修改本章第${view.knowledgeChapterIndex + 1}条`}</h2>
-    <p>${isInsert ? '默认归入当前章节；保存后，本章后续序号自动顺延。' : '支持普通文字、加粗和Markdown表格，也可以调整所属章节。'}</p>
+    <h2>${isInsert ? `在当前第${view.knowledgeChapterIndex + 1}条后插入` : `修改当前第${view.knowledgeChapterIndex + 1}条`}</h2>
+    <p>${isInsert ? `默认归入当前${isMath ? '分类' : '章节'}；保存后，后续序号自动顺延。` : `支持普通文字、加粗和Markdown表格，也可以调整所属${isMath ? '分类' : '章节'}。`}</p>
     <div class="question-editor knowledge-editor">
       <label class="field-label" for="knowledgeTitle">标题</label>
       <input id="knowledgeTitle" class="editor-input" type="text" value="${isInsert ? '' : escapeHtml(current.title)}" maxlength="120">
       <label class="field-label" for="knowledgeContent">内容</label>
       <textarea id="knowledgeContent" class="editor-textarea" rows="12">${isInsert ? '' : escapeHtml(current.content)}</textarea>
-      <label class="field-label" for="knowledgeChapter">所属章节</label>
-      <select id="knowledgeChapter" class="select random-select">${chapters.map(chapter => `<option value="${chapter.key}" ${chapter.key === current.chapter ? 'selected' : ''}>${escapeHtml(chapter.label)}</option>`).join('')}</select>
+      ${locationSelector}
       <div class="actions editor-actions">
         <button id="saveKnowledge" class="button button-primary">保存</button>
         <button id="cancelKnowledge" class="button button-secondary">取消</button>
@@ -587,9 +620,13 @@ function openKnowledgeEditor(mode) {
   dialog.querySelector('#saveKnowledge').onclick = () => {
     const title = dialog.querySelector('#knowledgeTitle').value.trim();
     const content = dialog.querySelector('#knowledgeContent').value.trim();
-    const chapter = dialog.querySelector('#knowledgeChapter').value;
-    if (!title || !content) {
-      alert('标题和内容都不能为空。');
+    const subject = isMath ? dialog.querySelector('#knowledgeSubject').value : null;
+    const targetSubject = isMath ? getKnowledgeSubject(subject) : null;
+    const chapter = isMath
+      ? (targetSubject.chapters.some(item => item.key === current.chapter) ? current.chapter : targetSubject.chapters[0]?.key || '')
+      : dialog.querySelector('#knowledgeChapter').value;
+    if (!title || (!isMath && !content)) {
+      alert(isMath ? '标题不能为空。' : '标题和内容都不能为空。');
       return;
     }
     const items = module.items.map(item => ({ ...item }));
@@ -598,15 +635,15 @@ function openKnowledgeEditor(mode) {
     if (isInsert) {
       targetIndex += 1;
       targetUid = createKnowledgeUid(module.key);
-      items.splice(targetIndex, 0, { id: targetIndex + 1, uid: targetUid, title, content, sourceId: null, custom: true, chapter });
+      items.splice(targetIndex, 0, { id: targetIndex + 1, uid: targetUid, stableId: null, title, content, sourceId: null, custom: true, chapter, subject });
     } else {
-      items[targetIndex] = { ...items[targetIndex], title, content, chapter };
+      items[targetIndex] = { ...items[targetIndex], title, content, chapter, ...(isMath ? { subject } : {}) };
     }
     saveKnowledgeLibrary(module.key, items);
     dialog.close();
     const updated = getKnowledgeModule(module.key).items.find(item => item.uid === targetUid);
-    const chapterItems = getKnowledgeChapterItems(module.key, updated.chapter);
-    renderKnowledgePoint(module.key, updated.chapter, Math.max(0, chapterItems.findIndex(item => item.uid === updated.uid)));
+    const sequence = getKnowledgeSequence(module.key, updated.chapter, updated.subject);
+    renderKnowledgePoint(module.key, updated.chapter, Math.max(0, sequence.findIndex(item => item.uid === updated.uid)), updated.subject);
     showToast(isInsert ? '新知识点已插入，序号已更新' : '本条内容已保存');
   };
 }
@@ -623,9 +660,9 @@ function deleteKnowledgePoint() {
     progress.knowledgeLibraries[module.key] = { schemaVersion: 2, items: module.items, deletedSourceIds: [...deleted] };
   }
   saveKnowledgeLibrary(module.key, module.items.filter(item => item.uid !== current.uid));
-  const remaining = getKnowledgeChapterItems(module.key, current.chapter);
-  if (!remaining.length) renderKnowledgeChapters(module.key);
-  else renderKnowledgePoint(module.key, current.chapter, Math.min(view.knowledgeChapterIndex, remaining.length - 1));
+  const remaining = getKnowledgeSequence(module.key, current.chapter, current.subject);
+  if (!remaining.length) module.key === 'math' ? renderMathSubjects() : renderKnowledgeChapters(module.key);
+  else renderKnowledgePoint(module.key, current.chapter, Math.min(view.knowledgeChapterIndex, remaining.length - 1), current.subject);
   showToast('本条已删除');
 }
 
@@ -635,7 +672,7 @@ function restoreKnowledgeDefaults() {
   if (progress.knowledgeLibraries) delete progress.knowledgeLibraries[module.key];
   reloadKnowledgeLibraries();
   saveProgress();
-  renderKnowledgeChapters(module.key);
+  module.key === 'math' ? renderMathSubjects() : renderKnowledgeChapters(module.key);
   showToast(`${module.label}已恢复默认内容`);
 }
 
@@ -1562,14 +1599,14 @@ function showDataDialog() {
   if (existing) existing.remove();
   const dialog = document.createElement('dialog');
   dialog.id = 'dataDialog';
-  dialog.innerHTML = `<div class="dialog-body"><h2>备份与恢复</h2><p>答题统计、收藏、随机题组及历史、个人解析和备注只保存在当前浏览器。计算机、电力系统和数学知识点由桌面TXT统一同步，网站内只读。建议偶尔导出备份；导入会替换当前浏览器记录。</p><div class="dialog-actions"><button id="exportData" class="button button-primary">导出全部记录</button><button id="importData" class="button button-secondary">导入全部记录</button><button id="resetData" class="button button-danger">清空学习记录</button><button id="closeDialog" class="button button-secondary">关闭</button></div></div>`;
+  dialog.innerHTML = `<div class="dialog-body"><h2>备份与恢复</h2><p>答题统计、收藏、随机题组及历史、个人解析、备注，以及三个知识模块的修改、新增、删除和分类调整，都只保存在当前浏览器。建议偶尔导出备份；导入会替换当前浏览器记录。</p><div class="dialog-actions"><button id="exportData" class="button button-primary">导出全部记录</button><button id="importData" class="button button-secondary">导入全部记录</button><button id="resetData" class="button button-danger">清空记录并恢复知识点</button><button id="closeDialog" class="button button-secondary">关闭</button></div></div>`;
   document.body.appendChild(dialog); dialog.showModal();
   dialog.querySelector('#closeDialog').onclick = () => dialog.close();
   dialog.querySelector('#exportData').onclick = exportData;
   dialog.querySelector('#importData').onclick = () => importInput.click();
   dialog.querySelector('#resetData').onclick = () => {
-    if (confirm('确定清空全部学习记录吗？此操作无法撤销。')) {
-      localStorage.removeItem(STORAGE_KEY); progress = loadProgress(); reloadKnowledgeLibraries(); dialog.close(); renderHome(); showToast('全部学习记录已清空');
+    if (confirm('确定清空全部学习记录，并撤销三个知识模块中的修改、新增和删除吗？此操作无法撤销。')) {
+      localStorage.removeItem(STORAGE_KEY); progress = loadProgress(); reloadKnowledgeLibraries(); dialog.close(); renderHome(); showToast('全部记录已清空，知识点已恢复默认');
     }
   };
 }
@@ -1589,7 +1626,7 @@ importInput.addEventListener('change', async event => {
     if (imported?.version !== 1 || !imported.questions) throw new Error('格式不正确');
     if (!Array.isArray(imported.randomSessions)) imported.randomSessions = [];
     if (!Number.isInteger(imported.nextRandomSessionNumber)) imported.nextRandomSessionNumber = imported.randomSessions.reduce((max, item) => Math.max(max, Number(item.number) || 0), 0) + 1;
-    progress = imported; reloadKnowledgeLibraries(); saveProgress(); showToast('学习记录和随机题组已恢复'); renderHome();
+    progress = imported; reloadKnowledgeLibraries(); saveProgress(); showToast('学习记录、随机题组和知识点修改已恢复'); renderHome();
   } catch (_) { alert('无法导入：文件格式不正确。'); }
   event.target.value = '';
 });
@@ -1636,7 +1673,7 @@ async function init() {
     metadata = questionPayload.metadata;
     defaultComputerBasics = basicsPayload.items;
     defaultPowerSystemBasics = powerSystemPayload.items;
-    mathBasics = mathPayload.items;
+    defaultMathBasics = mathPayload.items;
     mathSubjects = mathPayload.metadata.subjects;
     reloadKnowledgeLibraries();
     saveProgress();
