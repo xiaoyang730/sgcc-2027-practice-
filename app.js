@@ -1,10 +1,11 @@
 const DATA_URL = './data/questions.json?v=20';
-const COMPUTER_BASICS_URL = './data/computer-basics.json?v=24';
+const COMPUTER_BASICS_URL = './data/computer-basics.json?v=25';
 const COMPUTER_QUIZ_URL = './data/computer-quiz.json';
 const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=24';
 const MATH_BASICS_URL = './data/math-basics.json?v=24';
 const REVIEW_TOPICS_URL = './data/review-topics.json';
 const STORAGE_KEY = 'sgcc-question-progress-v1';
+const COMPUTER_BASICS_DEFAULT_VERSION = 'computer_basics_24_chapters_v3';
 const REVIEW_CATEGORY_ORDER = ['单选', '多选两选', '多选三选', '多选全选', '判断对', '判断错'];
 const PRACTICE_CATEGORY_ORDER = ['单选题', '多选题', '判断题'];
 const SINGLE_CHOICE_REVIEW_PARTS = [
@@ -19,8 +20,8 @@ const KNOWLEDGE_CHAPTERS = {
     { key: 'hardware', label: '计算机硬件基础', description: '计算机原理、组成、性能、存储、数制与数据表示' },
     { key: 'software', label: '计算机软件基础', description: '软件、程序设计语言、操作系统与软件工程' },
     { key: 'network', label: '网络技术基础', description: '网络结构、地址、协议、传输介质与网络模型' },
-    { key: 'security', label: '信息安全基础', description: '网络攻击、病毒、防火墙、加密与数字证书' },
-    { key: 'emerging', label: '信息新技术', description: '云计算、物联网、大数据与人工智能' },
+    { key: 'security', label: '信息安全技术', description: '网络攻击、病毒、防火墙、加密与数字证书' },
+    { key: 'emerging', label: '信息科学前沿', description: '云计算、物联网、大数据与人工智能' },
   ],
   powerSystem: [
     { key: 'system-basics', label: '电力系统的基本概念和运行的基本要求', description: '系统组成、运行特点、新型电力系统与基本要求' },
@@ -164,6 +165,16 @@ function loadKnowledgeLibrary(key, defaultItems) {
   const defaults = normalizeKnowledgeItems(defaultItems.map((item, index) => ({ ...item, id: index + 1, sourceId: item.id, custom: false })), defaultItems, key);
   const saved = progress.knowledgeLibraries?.[key];
   if (!saved) return defaults;
+  if (key === 'computer' && (Array.isArray(saved) || saved.defaultVersion !== COMPUTER_BASICS_DEFAULT_VERSION)) {
+    if (!progress.knowledgeLibraries) progress.knowledgeLibraries = {};
+    progress.knowledgeLibraries[key] = {
+      schemaVersion: 2,
+      defaultVersion: COMPUTER_BASICS_DEFAULT_VERSION,
+      items: defaults,
+      deletedSourceIds: [],
+    };
+    return defaults;
+  }
   const savedItems = Array.isArray(saved) ? saved : saved.items;
   if (!Array.isArray(savedItems)) return defaults;
   if (Array.isArray(saved) && !savedItems.length) return defaults;
@@ -182,7 +193,7 @@ function loadKnowledgeLibrary(key, defaultItems) {
   });
   const result = normalizeKnowledgeItems(normalized, defaultItems, key);
   if (!progress.knowledgeLibraries) progress.knowledgeLibraries = {};
-  progress.knowledgeLibraries[key] = { schemaVersion: 2, items: result, deletedSourceIds: [...deletedSourceIds] };
+  progress.knowledgeLibraries[key] = { schemaVersion: 2, defaultVersion: key === 'computer' ? COMPUTER_BASICS_DEFAULT_VERSION : null, items: result, deletedSourceIds: [...deletedSourceIds] };
   return result;
 }
 
@@ -198,7 +209,7 @@ function saveKnowledgeLibrary(key, items) {
   const normalized = normalizeKnowledgeItems(items, defaults, key);
   const existing = progress.knowledgeLibraries[key];
   const deletedSourceIds = Array.isArray(existing) ? [] : (existing?.deletedSourceIds || []);
-  progress.knowledgeLibraries[key] = { schemaVersion: 2, items: normalized, deletedSourceIds };
+  progress.knowledgeLibraries[key] = { schemaVersion: 2, defaultVersion: key === 'computer' ? COMPUTER_BASICS_DEFAULT_VERSION : null, items: normalized, deletedSourceIds };
   if (key === 'computer') computerBasics = normalized;
   else if (key === 'powerSystem') powerSystemBasics = normalized;
   else mathBasics = normalized;
@@ -361,7 +372,7 @@ function renderComputerHub() {
   setHeader(true);
   const summary = computerQuizSummary();
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">计算机基础专项</p><h1>分章节学习，再随机检验</h1><p>当前共${computerBasics.length}条，知识点分为5章；支持在手机上修改、新增、删除和调整章节。随机测试仍依据原始57条题库。</p></section>
+    <section class="hero"><p class="eyebrow">计算机基础专项</p><h1>分章节学习，再随机检验</h1><p>当前共${computerBasics.length}个知识点，分为5章；每个编号知识点单独一页，括号分点保留在同一页。支持在手机上修改、新增、删除和调整章节。</p></section>
     <section class="mode-grid computer-mode-grid">
       <button class="mode-card" id="computerStudy">
         <span class="mode-icon">学</span><h3>知识点学习</h3>
@@ -657,7 +668,7 @@ function deleteKnowledgePoint() {
     const existing = progress.knowledgeLibraries[module.key];
     const deleted = new Set((Array.isArray(existing) ? [] : (existing?.deletedSourceIds || [])).map(Number));
     deleted.add(Number(current.sourceId));
-    progress.knowledgeLibraries[module.key] = { schemaVersion: 2, items: module.items, deletedSourceIds: [...deleted] };
+    progress.knowledgeLibraries[module.key] = { schemaVersion: 2, defaultVersion: module.key === 'computer' ? COMPUTER_BASICS_DEFAULT_VERSION : null, items: module.items, deletedSourceIds: [...deleted] };
   }
   saveKnowledgeLibrary(module.key, module.items.filter(item => item.uid !== current.uid));
   const remaining = getKnowledgeSequence(module.key, current.chapter, current.subject);
@@ -687,7 +698,7 @@ function renderComputerQuizSetup() {
   setHeader(true);
   const typeOptions = COMPUTER_QUIZ_TYPES.map(type => `<option value="${type}" ${type === selectedType ? 'selected' : ''}>${type}</option>`).join('');
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">计算机基础 · 随机测试</p><h1>从57条知识点中随机组题</h1><p>题库共${computerQuizQuestions.length}题，单选、多选、判断各24题。所有题目与答案仅依据57条原文。</p></section>
+    <section class="hero"><p class="eyebrow">计算机基础 · 随机测试</p><h1>从现有专项题库中随机组题</h1><p>题库共${computerQuizQuestions.length}题，单选、多选、判断各24题；本次仅更新学习模块，随机测试题暂沿用原题库。</p></section>
     <section class="panel random-panel">
       <label class="field-label" for="computerQuizType">题型范围</label>
       <select id="computerQuizType" class="select random-select">${typeOptions}</select>
