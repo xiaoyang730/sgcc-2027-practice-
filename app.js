@@ -1,11 +1,12 @@
 const DATA_URL = './data/questions.json?v=20';
 const COMPUTER_BASICS_URL = './data/computer-basics.json?v=25';
 const COMPUTER_QUIZ_URL = './data/computer-quiz.json';
-const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=24';
+const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=26';
 const MATH_BASICS_URL = './data/math-basics.json?v=24';
 const REVIEW_TOPICS_URL = './data/review-topics.json';
 const STORAGE_KEY = 'sgcc-question-progress-v1';
 const COMPUTER_BASICS_DEFAULT_VERSION = 'computer_basics_24_chapters_v3';
+const POWER_SYSTEM_BASICS_DEFAULT_VERSION = 'power_system_basics_24_chapters_v3';
 const REVIEW_CATEGORY_ORDER = ['单选', '多选两选', '多选三选', '多选全选', '判断对', '判断错'];
 const PRACTICE_CATEGORY_ORDER = ['单选题', '多选题', '判断题'];
 const SINGLE_CHOICE_REVIEW_PARTS = [
@@ -24,11 +25,11 @@ const KNOWLEDGE_CHAPTERS = {
     { key: 'emerging', label: '信息科学前沿', description: '云计算、物联网、大数据与人工智能' },
   ],
   powerSystem: [
-    { key: 'system-basics', label: '电力系统的基本概念和运行的基本要求', description: '系统组成、运行特点、新型电力系统与基本要求' },
-    { key: 'energy-flow', label: '电能的生产、传输、分配和使用的基本概念', description: '能源、发电厂、输配电网和电力负荷' },
-    { key: 'voltage-quality', label: '电力系统的电压等级和电能质量', description: '电压等级、输电特性、损耗及功率传输' },
+    { key: 'system-basics', label: '电力系统的基本概念和运行的基本要求', description: '系统组成、运行特点、中性点运行方式与基本要求' },
+    { key: 'energy-flow', label: '电能生产、传输、分配和使用的基本概念', description: '能源、发电厂、输配电网和电力负荷' },
+    { key: 'voltage-quality', label: '电力系统的电压等级和电能质量', description: '电能质量指标与设备额定电压' },
+    { key: 'new-power-system', label: '新型电力系统的基本概念和核心特征', description: '基本概念、五个转变、主要挑战与双碳目标' },
     { key: 'storage', label: '新型储能技术的作用、分类和工作原理', description: '储能分类、功能、功率型与能量型储能' },
-    { key: 'protection', label: '电力系统继电保护的基本概念和作用', description: '故障、短路、继电保护、稳定分析与自动装置' },
     { key: 'equipment', label: '输变配设备的主要类型和作用', description: '变压器、开关、互感器、接线与安全操作' },
   ],
 };
@@ -158,18 +159,25 @@ function normalizeKnowledgeItems(items, defaultItems = [], moduleKey = 'computer
       chapter,
       subject,
     };
-  }).filter(item => item.title && (moduleKey === 'math' || item.content));
+  }).filter(item => item.title);
+}
+
+function getKnowledgeDefaultVersion(key) {
+  if (key === 'computer') return COMPUTER_BASICS_DEFAULT_VERSION;
+  if (key === 'powerSystem') return POWER_SYSTEM_BASICS_DEFAULT_VERSION;
+  return null;
 }
 
 function loadKnowledgeLibrary(key, defaultItems) {
   const defaults = normalizeKnowledgeItems(defaultItems.map((item, index) => ({ ...item, id: index + 1, sourceId: item.id, custom: false })), defaultItems, key);
   const saved = progress.knowledgeLibraries?.[key];
   if (!saved) return defaults;
-  if (key === 'computer' && (Array.isArray(saved) || saved.defaultVersion !== COMPUTER_BASICS_DEFAULT_VERSION)) {
+  const expectedDefaultVersion = getKnowledgeDefaultVersion(key);
+  if (expectedDefaultVersion && (Array.isArray(saved) || saved.defaultVersion !== expectedDefaultVersion)) {
     if (!progress.knowledgeLibraries) progress.knowledgeLibraries = {};
     progress.knowledgeLibraries[key] = {
       schemaVersion: 2,
-      defaultVersion: COMPUTER_BASICS_DEFAULT_VERSION,
+      defaultVersion: expectedDefaultVersion,
       items: defaults,
       deletedSourceIds: [],
     };
@@ -193,7 +201,7 @@ function loadKnowledgeLibrary(key, defaultItems) {
   });
   const result = normalizeKnowledgeItems(normalized, defaultItems, key);
   if (!progress.knowledgeLibraries) progress.knowledgeLibraries = {};
-  progress.knowledgeLibraries[key] = { schemaVersion: 2, defaultVersion: key === 'computer' ? COMPUTER_BASICS_DEFAULT_VERSION : null, items: result, deletedSourceIds: [...deletedSourceIds] };
+  progress.knowledgeLibraries[key] = { schemaVersion: 2, defaultVersion: getKnowledgeDefaultVersion(key), items: result, deletedSourceIds: [...deletedSourceIds] };
   return result;
 }
 
@@ -209,7 +217,7 @@ function saveKnowledgeLibrary(key, items) {
   const normalized = normalizeKnowledgeItems(items, defaults, key);
   const existing = progress.knowledgeLibraries[key];
   const deletedSourceIds = Array.isArray(existing) ? [] : (existing?.deletedSourceIds || []);
-  progress.knowledgeLibraries[key] = { schemaVersion: 2, defaultVersion: key === 'computer' ? COMPUTER_BASICS_DEFAULT_VERSION : null, items: normalized, deletedSourceIds };
+  progress.knowledgeLibraries[key] = { schemaVersion: 2, defaultVersion: getKnowledgeDefaultVersion(key), items: normalized, deletedSourceIds };
   if (key === 'computer') computerBasics = normalized;
   else if (key === 'powerSystem') powerSystemBasics = normalized;
   else mathBasics = normalized;
@@ -327,7 +335,7 @@ function renderHome() {
       </button>
       <button class="mode-card" id="powerSystemBasics">
         <span class="mode-icon">系</span><h3>电力系统基础（${powerSystemBasics.length}条）</h3>
-        <p>原有76条资料按6章逐条学习；支持手机修改、新增和删除。</p>
+        <p>按最新版TXT的6章、24个编号知识点逐页学习；支持手机修改、新增和删除。</p>
       </button>
       <button class="mode-card" id="mathBasics">
         <span class="mode-icon">数</span><h3>数学基础（${mathBasics.length}条）</h3>
@@ -391,7 +399,7 @@ function renderPowerSystemHub() {
   view = { ...view, screen: 'powerSystemHub', selected: new Set(), answered: false };
   setHeader(true);
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">电力系统基础专项</p><h1>分章节掌握电力系统基础</h1><p>当前共${powerSystemBasics.length}条，知识点分为6章；支持在手机上修改、新增、删除和调整章节。含“待核对”的原始标记。</p></section>
+    <section class="hero"><p class="eyebrow">电力系统基础专项</p><h1>分章节掌握电力系统基础</h1><p>当前共${powerSystemBasics.length}个知识点，分为6章；每个编号知识点单独一页，括号分点保留在同一页。支持在手机上修改、新增、删除和调整章节。</p></section>
     <section class="mode-grid computer-mode-grid">
       <button class="mode-card" id="powerSystemStudy">
         <span class="mode-icon">学</span><h3>知识点学习</h3>
@@ -668,7 +676,7 @@ function deleteKnowledgePoint() {
     const existing = progress.knowledgeLibraries[module.key];
     const deleted = new Set((Array.isArray(existing) ? [] : (existing?.deletedSourceIds || [])).map(Number));
     deleted.add(Number(current.sourceId));
-    progress.knowledgeLibraries[module.key] = { schemaVersion: 2, defaultVersion: module.key === 'computer' ? COMPUTER_BASICS_DEFAULT_VERSION : null, items: module.items, deletedSourceIds: [...deleted] };
+    progress.knowledgeLibraries[module.key] = { schemaVersion: 2, defaultVersion: getKnowledgeDefaultVersion(module.key), items: module.items, deletedSourceIds: [...deleted] };
   }
   saveKnowledgeLibrary(module.key, module.items.filter(item => item.uid !== current.uid));
   const remaining = getKnowledgeSequence(module.key, current.chapter, current.subject);
