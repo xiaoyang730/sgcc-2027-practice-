@@ -3,11 +3,13 @@ const COMPUTER_BASICS_URL = './data/computer-basics.json?v=25';
 const COMPUTER_QUIZ_URL = './data/computer-quiz.json';
 const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=26';
 const MATH_BASICS_URL = './data/math-basics.json?v=27';
+const ELECTRICAL_TECHNOLOGY_URL = './data/electrical-technology.json?v=28';
 const REVIEW_TOPICS_URL = './data/review-topics.json';
 const STORAGE_KEY = 'sgcc-question-progress-v1';
 const COMPUTER_BASICS_DEFAULT_VERSION = 'computer_basics_24_chapters_v3';
 const POWER_SYSTEM_BASICS_DEFAULT_VERSION = 'power_system_basics_24_chapters_v3';
 const MATH_BASICS_DEFAULT_VERSION = 'math_basics_23_sections_v3';
+const ELECTRICAL_TECHNOLOGY_DEFAULT_VERSION = 'electrical_technology_31_chapters_v1';
 const REVIEW_CATEGORY_ORDER = ['单选', '多选两选', '多选三选', '多选全选', '判断对', '判断错'];
 const PRACTICE_CATEGORY_ORDER = ['单选题', '多选题', '判断题'];
 const SINGLE_CHOICE_REVIEW_PARTS = [
@@ -32,6 +34,15 @@ const KNOWLEDGE_CHAPTERS = {
     { key: 'new-power-system', label: '新型电力系统的基本概念和核心特征', description: '基本概念、五个转变、主要挑战与双碳目标' },
     { key: 'storage', label: '新型储能技术的作用、分类和工作原理', description: '储能分类、功能、功率型与能量型储能' },
     { key: 'equipment', label: '输变配设备的主要类型和作用', description: '变压器、开关、互感器、接线与安全操作' },
+  ],
+  electrical: [
+    { key: 'circuit-basics', label: '电路的基本概念与基本定律', description: '电路分类、参考方向、单位、功率、元件与基尔霍夫定律' },
+    { key: 'resistive-analysis', label: '线性电阻电路的等效变换与分析', description: '串并联、电桥、电源变换、输入电阻与分析方法' },
+    { key: 'circuit-theorems', label: '电路定理', description: '叠加、齐次、戴维南、诺顿与最大功率传输' },
+    { key: 'sinusoidal-steady-state', label: '正弦稳态电路的分析', description: '正弦量、阻抗导纳、功率、谐振与频率响应' },
+    { key: 'three-phase', label: '三相电路的基本概念和计算', description: '对称与不对称三相电路、功率、功率表与故障' },
+    { key: 'measurement', label: '常用电量的测量', description: '测量误差、直流与交流电量测量' },
+    { key: 'electrical-safety', label: '安全用电', description: '触电伤害、触电类型与防护技术' },
   ],
 };
 const REVIEW_CATEGORY_DESCRIPTIONS = {
@@ -62,9 +73,11 @@ let metadata = {};
 let defaultComputerBasics = [];
 let defaultPowerSystemBasics = [];
 let defaultMathBasics = [];
+let defaultElectricalTechnology = [];
 let computerBasics = [];
 let powerSystemBasics = [];
 let mathBasics = [];
+let electricalTechnology = [];
 let mathSubjects = [];
 let computerQuizQuestions = [];
 let reviewTopics = [];
@@ -167,6 +180,7 @@ function getKnowledgeDefaultVersion(key) {
   if (key === 'computer') return COMPUTER_BASICS_DEFAULT_VERSION;
   if (key === 'powerSystem') return POWER_SYSTEM_BASICS_DEFAULT_VERSION;
   if (key === 'math') return MATH_BASICS_DEFAULT_VERSION;
+  if (key === 'electrical') return ELECTRICAL_TECHNOLOGY_DEFAULT_VERSION;
   return null;
 }
 
@@ -211,18 +225,26 @@ function reloadKnowledgeLibraries() {
   computerBasics = loadKnowledgeLibrary('computer', defaultComputerBasics);
   powerSystemBasics = loadKnowledgeLibrary('powerSystem', defaultPowerSystemBasics);
   mathBasics = loadKnowledgeLibrary('math', defaultMathBasics);
+  electricalTechnology = loadKnowledgeLibrary('electrical', defaultElectricalTechnology);
 }
 
 function saveKnowledgeLibrary(key, items) {
   if (!progress.knowledgeLibraries) progress.knowledgeLibraries = {};
-  const defaults = key === 'computer' ? defaultComputerBasics : (key === 'powerSystem' ? defaultPowerSystemBasics : defaultMathBasics);
+  const defaultsByKey = {
+    computer: defaultComputerBasics,
+    powerSystem: defaultPowerSystemBasics,
+    math: defaultMathBasics,
+    electrical: defaultElectricalTechnology,
+  };
+  const defaults = defaultsByKey[key] || [];
   const normalized = normalizeKnowledgeItems(items, defaults, key);
   const existing = progress.knowledgeLibraries[key];
   const deletedSourceIds = Array.isArray(existing) ? [] : (existing?.deletedSourceIds || []);
   progress.knowledgeLibraries[key] = { schemaVersion: 2, defaultVersion: getKnowledgeDefaultVersion(key), items: normalized, deletedSourceIds };
   if (key === 'computer') computerBasics = normalized;
   else if (key === 'powerSystem') powerSystemBasics = normalized;
-  else mathBasics = normalized;
+  else if (key === 'math') mathBasics = normalized;
+  else if (key === 'electrical') electricalTechnology = normalized;
   saveProgress();
 }
 
@@ -343,6 +365,10 @@ function renderHome() {
         <span class="mode-icon">数</span><h3>数学基础（${mathBasics.length}条）</h3>
         <p>按高数、线代、概率论和应用实践4类学习，每个编号知识点一页。</p>
       </button>
+      <button class="mode-card" id="electricalTechnology">
+        <span class="mode-icon">工</span><h3>电工技术（${electricalTechnology.length}条）</h3>
+        <p>按7章学习电路分析、三相电路、电量测量和安全用电，每个编号知识点一页。</p>
+      </button>
     </section>
     <div class="section-title"><div><h2>快速入口</h2><p>按错误频率优先</p></div></div>
     <section class="panel">
@@ -357,6 +383,7 @@ function renderHome() {
   app.querySelector('#computerBasics')?.addEventListener('click', renderComputerHub);
   app.querySelector('#powerSystemBasics')?.addEventListener('click', renderPowerSystemHub);
   app.querySelector('#mathBasics')?.addEventListener('click', renderMathSubjects);
+  app.querySelector('#electricalTechnology')?.addEventListener('click', () => renderKnowledgeChapters('electrical'));
   app.querySelector('#focusPractice')?.addEventListener('click', startFocusPractice);
   app.querySelector('#favoriteQuestions')?.addEventListener('click', renderFavoriteCategories);
 }
@@ -492,6 +519,14 @@ function getKnowledgeModule(moduleKey) {
       label: '电力系统基础',
       items: powerSystemBasics,
       defaults: defaultPowerSystemBasics,
+    };
+  }
+  if (moduleKey === 'electrical') {
+    return {
+      key: 'electrical',
+      label: '电工技术',
+      items: electricalTechnology,
+      defaults: defaultElectricalTechnology,
     };
   }
   return {
@@ -1625,13 +1660,13 @@ function showDataDialog() {
   if (existing) existing.remove();
   const dialog = document.createElement('dialog');
   dialog.id = 'dataDialog';
-  dialog.innerHTML = `<div class="dialog-body"><h2>备份与恢复</h2><p>答题统计、收藏、随机题组及历史、个人解析、备注，以及三个知识模块的修改、新增、删除和分类调整，都只保存在当前浏览器。建议偶尔导出备份；导入会替换当前浏览器记录。</p><div class="dialog-actions"><button id="exportData" class="button button-primary">导出全部记录</button><button id="importData" class="button button-secondary">导入全部记录</button><button id="resetData" class="button button-danger">清空记录并恢复知识点</button><button id="closeDialog" class="button button-secondary">关闭</button></div></div>`;
+  dialog.innerHTML = `<div class="dialog-body"><h2>备份与恢复</h2><p>答题统计、收藏、随机题组及历史、个人解析、备注，以及四个知识模块的修改、新增、删除和分类调整，都只保存在当前浏览器。建议偶尔导出备份；导入会替换当前浏览器记录。</p><div class="dialog-actions"><button id="exportData" class="button button-primary">导出全部记录</button><button id="importData" class="button button-secondary">导入全部记录</button><button id="resetData" class="button button-danger">清空记录并恢复知识点</button><button id="closeDialog" class="button button-secondary">关闭</button></div></div>`;
   document.body.appendChild(dialog); dialog.showModal();
   dialog.querySelector('#closeDialog').onclick = () => dialog.close();
   dialog.querySelector('#exportData').onclick = exportData;
   dialog.querySelector('#importData').onclick = () => importInput.click();
   dialog.querySelector('#resetData').onclick = () => {
-    if (confirm('确定清空全部学习记录，并撤销三个知识模块中的修改、新增和删除吗？此操作无法撤销。')) {
+    if (confirm('确定清空全部学习记录，并撤销四个知识模块中的修改、新增和删除吗？此操作无法撤销。')) {
       localStorage.removeItem(STORAGE_KEY); progress = loadProgress(); reloadKnowledgeLibraries(); dialog.close(); renderHome(); showToast('全部记录已清空，知识点已恢复默认');
     }
   };
@@ -1670,7 +1705,12 @@ function goBack() {
   else if (view.screen === 'randomComplete') renderRandomHistory();
   else if (view.screen === 'randomWrongReview') renderRandomComplete();
   else if (view.screen === 'knowledge') renderKnowledgeChapters(view.knowledgeModule, view.knowledgeSubject);
-  else if (view.screen === 'knowledgeChapters') view.knowledgeModule === 'math' ? renderMathSubjects() : (view.knowledgeModule === 'powerSystem' ? renderPowerSystemHub() : renderComputerHub());
+  else if (view.screen === 'knowledgeChapters') {
+    if (view.knowledgeModule === 'math') renderMathSubjects();
+    else if (view.knowledgeModule === 'powerSystem') renderPowerSystemHub();
+    else if (view.knowledgeModule === 'computer') renderComputerHub();
+    else renderHome();
+  }
   else if (view.screen === 'mathSubjects') renderHome();
   else if (view.screen === 'computerQuizSetup') renderComputerHub();
   else if (view.screen === 'computerQuizQuestion' || view.screen === 'computerQuizComplete') renderComputerQuizSetup();
@@ -1687,19 +1727,21 @@ dataButton.addEventListener('click', showDataDialog);
 
 async function init() {
   try {
-    const [questionResponse, basicsResponse, computerQuizResponse, powerSystemResponse, mathResponse, reviewTopicsResponse] = await Promise.all([fetch(DATA_URL), fetch(COMPUTER_BASICS_URL), fetch(COMPUTER_QUIZ_URL), fetch(POWER_SYSTEM_BASICS_URL), fetch(MATH_BASICS_URL), fetch(REVIEW_TOPICS_URL)]);
+    const [questionResponse, basicsResponse, computerQuizResponse, powerSystemResponse, mathResponse, electricalResponse, reviewTopicsResponse] = await Promise.all([fetch(DATA_URL), fetch(COMPUTER_BASICS_URL), fetch(COMPUTER_QUIZ_URL), fetch(POWER_SYSTEM_BASICS_URL), fetch(MATH_BASICS_URL), fetch(ELECTRICAL_TECHNOLOGY_URL), fetch(REVIEW_TOPICS_URL)]);
     if (!questionResponse.ok) throw new Error(`题库 HTTP ${questionResponse.status}`);
     if (!basicsResponse.ok) throw new Error(`计算机基础 HTTP ${basicsResponse.status}`);
     if (!computerQuizResponse.ok) throw new Error(`计算机测试题库 HTTP ${computerQuizResponse.status}`);
     if (!powerSystemResponse.ok) throw new Error(`电力系统基础 HTTP ${powerSystemResponse.status}`);
     if (!mathResponse.ok) throw new Error(`数学基础 HTTP ${mathResponse.status}`);
+    if (!electricalResponse.ok) throw new Error(`电工技术 HTTP ${electricalResponse.status}`);
     if (!reviewTopicsResponse.ok) throw new Error(`专题索引 HTTP ${reviewTopicsResponse.status}`);
-    const [questionPayload, basicsPayload, computerQuizPayload, powerSystemPayload, mathPayload, reviewTopicsPayload] = await Promise.all([questionResponse.json(), basicsResponse.json(), computerQuizResponse.json(), powerSystemResponse.json(), mathResponse.json(), reviewTopicsResponse.json()]);
+    const [questionPayload, basicsPayload, computerQuizPayload, powerSystemPayload, mathPayload, electricalPayload, reviewTopicsPayload] = await Promise.all([questionResponse.json(), basicsResponse.json(), computerQuizResponse.json(), powerSystemResponse.json(), mathResponse.json(), electricalResponse.json(), reviewTopicsResponse.json()]);
     questions = questionPayload.questions;
     metadata = questionPayload.metadata;
     defaultComputerBasics = basicsPayload.items;
     defaultPowerSystemBasics = powerSystemPayload.items;
     defaultMathBasics = mathPayload.items;
+    defaultElectricalTechnology = electricalPayload.items;
     mathSubjects = mathPayload.metadata.subjects;
     reloadKnowledgeLibraries();
     saveProgress();

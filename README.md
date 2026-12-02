@@ -8,8 +8,8 @@
 - 六类题目：单选、多选两选、多选三选、多选全选、判断对、判断错
 - 每题正确/错误次数、正确率和重点复习统计
 - 学习记录保存在当前浏览器，可导出和导入
-- 计算机基础24个编号知识点（5章）、电力系统基础24个编号知识点（6章）和数学基础23个编号知识点（4类）逐条学习
-- 三个知识模块支持在手机浏览器内修改、新增和删除，修改随浏览器备份导出；计算机基础另含随机测试
+- 计算机基础24个编号知识点（5章）、电力系统基础24个编号知识点（6章）、数学基础23个编号知识点（4类）和电工技术31个编号知识点（7章）逐条学习
+- 四个知识模块支持在手机浏览器内修改、新增和删除，修改随浏览器备份导出；计算机基础另含随机测试
 
 ## GitHub Pages
 
@@ -19,4 +19,4 @@
 
 ## 数据说明
 
-`data/questions.json` 包含完整题库，`data/computer-basics.json`、`data/power-system-basics.json`和`data/math-basics.json`包含三个知识模块。此仓库和GitHub Pages均为公开内容，不包含用户的本地学习记录。
+`data/questions.json` 包含完整题库，`data/computer-basics.json`、`data/power-system-basics.json`、`data/math-basics.json`和`data/electrical-technology.json`包含四个知识模块。此仓库和GitHub Pages均为公开内容，不包含用户的本地学习记录。
