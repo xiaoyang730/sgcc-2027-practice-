@@ -1,9 +1,9 @@
 const DATA_URL = './data/questions.json?v=20';
 const COMPUTER_BASICS_URL = './data/computer-basics.json?v=25';
 const COMPUTER_QUIZ_URL = './data/computer-quiz.json';
-const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=26';
+const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=29';
 const MATH_BASICS_URL = './data/math-basics.json?v=27';
-const ELECTRICAL_TECHNOLOGY_URL = './data/electrical-technology.json?v=28';
+const ELECTRICAL_TECHNOLOGY_URL = './data/electrical-technology.json?v=29';
 const REVIEW_TOPICS_URL = './data/review-topics.json';
 const STORAGE_KEY = 'sgcc-question-progress-v1';
 const COMPUTER_BASICS_DEFAULT_VERSION = 'computer_basics_24_chapters_v3';
@@ -994,12 +994,54 @@ function renderSingleChoiceParts() {
   app.querySelectorAll('[data-single-part]').forEach(button => button.addEventListener('click', () => startSession('review', button.dataset.singlePart, 'sequential', 'singleChoicePart')));
 }
 
+function getRandomWrongStatistics() {
+  const completedSessions = getRandomSessions().filter(item => item.status === 'completed');
+  const byQuestion = new Map();
+  let attempts = 0;
+  let correct = 0;
+  let wrong = 0;
+  completedSessions.forEach(session => {
+    Object.entries(session.results || {}).forEach(([questionNumber, result]) => {
+      const number = Number(questionNumber);
+      if (!Number.isInteger(number)) return;
+      attempts += 1;
+      if (result === true) correct += 1;
+      else if (result === false) wrong += 1;
+      else return;
+      const item = byQuestion.get(number) || { questionNumber: number, attempts: 0, correct: 0, wrong: 0, lastWrongAt: null, lastWrongSession: null };
+      item.attempts += 1;
+      item.correct += result === true ? 1 : 0;
+      item.wrong += result === false ? 1 : 0;
+      if (result === false) {
+        item.lastWrongAt = session.completedAt || session.updatedAt || session.createdAt || null;
+        item.lastWrongSession = session.number || null;
+      }
+      byQuestion.set(number, item);
+    });
+  });
+  const questionByNumber = new Map(questions.map(question => [question.question_no, question]));
+  const items = [...byQuestion.values()]
+    .filter(item => item.wrong > 0 && questionByNumber.has(item.questionNumber))
+    .map(item => ({ ...item, question: questionByNumber.get(item.questionNumber) }))
+    .sort((a, b) => b.wrong - a.wrong || a.attempts - b.attempts || b.questionNumber - a.questionNumber);
+  return {
+    completedSessions: completedSessions.length,
+    attempts,
+    correct,
+    wrong,
+    accuracy: attempts ? Math.round(correct / attempts * 100) : 0,
+    uniqueWrong: items.length,
+    items,
+  };
+}
+
 function renderRandomSetup() {
   view = { ...view, screen: 'randomSetup', mode: 'practice', category: '随机组卷', origin: 'random', session: [], index: 0, selected: new Set(), answered: false, sessionResults: {} };
   setHeader(true);
   const scopeOptions = ['全部题库', ...PRACTICE_CATEGORY_ORDER].map(scope => `<option value="${scope}" ${view.randomScope === scope ? 'selected' : ''}>${scope}</option>`).join('');
   const randomSessions = getRandomSessions();
   const unfinishedCount = randomSessions.filter(item => item.status === 'in_progress').length;
+  const randomWrongStats = getRandomWrongStatistics();
   app.innerHTML = `
     <section class="hero"><p class="eyebrow">随机刷题</p><h1>自己设置这一组刷多少题</h1><p>从所选范围内无重复随机抽取。选择全部题库时按题型比例组卷，并按单选、多选、判断的顺序作答。</p></section>
     <div class="section-title"><div><h2>组卷设置</h2><p>最多 ${questions.length} 题</p></div></div>
@@ -1017,7 +1059,8 @@ function renderRandomSetup() {
       <p id="randomLimit" class="random-note">全部题库可抽取 ${questions.length} 题。</p>
     </section>
     <div class="section-title"><div><h2>答题记录</h2><p>${unfinishedCount ? `${unfinishedCount}组尚未完成` : '可查看历次成绩与错题'}</p></div></div>
-    <section class="panel"><button id="randomHistory" class="button button-secondary full-width-button">查看随机刷题记录（${randomSessions.length}组）</button></section>`;
+    <section class="summary-grid"><article class="summary-card"><strong>${randomWrongStats.completedSessions}</strong><span>已完成题组</span></article><article class="summary-card"><strong>${randomWrongStats.uniqueWrong}</strong><span>随机错题（去重）</span></article><article class="summary-card"><strong>${randomWrongStats.wrong}</strong><span>随机答错次数</span></article></section>
+    <section class="panel"><div class="actions"><button id="randomHistory" class="button button-secondary">随机刷题记录（${randomSessions.length}组）</button><button id="randomWrongStats" class="button button-primary" ${randomWrongStats.uniqueWrong ? '' : 'disabled'}>随机错题统计（${randomWrongStats.uniqueWrong}题）</button></div></section>`;
   const scopeSelect = app.querySelector('#randomScope');
   const countInput = app.querySelector('#randomCount');
   const limitText = app.querySelector('#randomLimit');
@@ -1040,7 +1083,40 @@ function renderRandomSetup() {
   }));
   app.querySelector('#startRandom').addEventListener('click', () => startRandomSession(scopeSelect.value, Number(countInput.value)));
   app.querySelector('#randomHistory').addEventListener('click', renderRandomHistory);
+  app.querySelector('#randomWrongStats').addEventListener('click', renderRandomWrongStats);
   updateLimit();
+}
+
+function renderRandomWrongStats() {
+  view = { ...view, screen: 'randomWrongStats', origin: 'randomWrongStats', session: [], selected: new Set(), answered: false };
+  setHeader(true);
+  const stats = getRandomWrongStatistics();
+  const rows = stats.items.map(item => {
+    const itemAccuracy = item.attempts ? Math.round(item.correct / item.attempts * 100) : 0;
+    const latest = item.lastWrongSession ? `最近错于第${item.lastWrongSession}组` : '随机题组错题';
+    return `<button class="stat-row" data-random-wrong-stat="${item.questionNumber}"><strong>第${item.questionNumber}题</strong><div><span>${escapeHtml(item.question.question_type)}</span><small>随机答错 ${item.wrong} 次 / 随机作答 ${item.attempts} 次 · ${latest}</small></div><div class="stat-value">${itemAccuracy}%</div></button>`;
+  }).join('');
+  app.innerHTML = `
+    <section class="hero"><p class="eyebrow">随机刷题 · 独立统计</p><h1>只统计随机题组中的错题</h1><p>仅计算已经最终提交的随机题组；进行中的选择不计入。错题按随机答错次数从高到低排列。</p></section>
+    <section class="summary-grid"><article class="summary-card"><strong>${stats.completedSessions}</strong><span>已完成题组</span></article><article class="summary-card"><strong>${stats.attempts}</strong><span>随机作答次数</span></article><article class="summary-card"><strong>${stats.wrong}</strong><span>累计答错次数</span></article><article class="summary-card"><strong>${stats.accuracy}%</strong><span>随机正确率</span></article></section>
+    <div class="section-title"><div><h2>随机错题（${stats.uniqueWrong}题）</h2><p>同一道题多次答错会累计</p></div></div>
+    <section class="stats-list">${rows || '<div class="panel empty">已完成的随机题组中还没有错题。</div>'}</section>
+    ${stats.uniqueWrong ? '<section class="panel"><button id="practiceRandomWrong" class="button button-primary full-width-button">复习全部随机错题</button></section>' : ''}`;
+  app.querySelectorAll('[data-random-wrong-stat]').forEach(button => button.addEventListener('click', () => startRandomWrongPractice(Number(button.dataset.randomWrongStat))));
+  app.querySelector('#practiceRandomWrong')?.addEventListener('click', () => startRandomWrongPractice());
+}
+
+function startRandomWrongPractice(startQuestionNumber = null) {
+  const stats = getRandomWrongStatistics();
+  const session = stats.items.map(item => item.question);
+  if (!session.length) {
+    showToast('目前没有随机错题');
+    renderRandomWrongStats();
+    return;
+  }
+  const startIndex = startQuestionNumber === null ? 0 : Math.max(0, session.findIndex(question => question.question_no === startQuestionNumber));
+  view = { screen: 'question', mode: 'practice', category: '随机错题', origin: 'randomWrongStats', order: 'wrong-count', index: startIndex, session, selected: new Set(), answered: false, correct: false, showQuestionStats: false, optionOrders: {}, sessionResults: {} };
+  renderQuestion();
 }
 
 function renderRandomHistory() {
@@ -1694,6 +1770,7 @@ importInput.addEventListener('change', async event => {
 
 function goBack() {
   if (view.screen === 'question' && view.origin === 'random') renderRandomSetup();
+  else if (view.screen === 'question' && view.origin === 'randomWrongStats') renderRandomWrongStats();
   else if (view.screen === 'question' && view.origin === 'favorites') renderFavoriteCategories();
   else if (view.screen === 'question' && view.origin === 'singleChoicePart') renderSingleChoiceParts();
   else if (view.screen === 'question' && view.origin === 'reviewTopic') renderReviewTopics();
@@ -1704,6 +1781,7 @@ function goBack() {
   else if (view.screen === 'randomHistory') renderRandomSetup();
   else if (view.screen === 'randomComplete') renderRandomHistory();
   else if (view.screen === 'randomWrongReview') renderRandomComplete();
+  else if (view.screen === 'randomWrongStats') renderRandomSetup();
   else if (view.screen === 'knowledge') renderKnowledgeChapters(view.knowledgeModule, view.knowledgeSubject);
   else if (view.screen === 'knowledgeChapters') {
     if (view.knowledgeModule === 'math') renderMathSubjects();

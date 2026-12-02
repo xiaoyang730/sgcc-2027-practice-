@@ -60,7 +60,7 @@
     {
       "id": 3,
       "title": "单位制",
-      "content": "（1）M6\tK3\n  m-3\tu-6 n-10 p-12\n（2）1度等于1KWh，等于3.6*10^6J",
+      "content": "（1）G9\tM6\tK3\n  m-3\tu-6 n-9 p-12\n（2）1度等于1KWh，等于3.6*10^6J",
       "chapter": "circuit-basics"
     },
     {
