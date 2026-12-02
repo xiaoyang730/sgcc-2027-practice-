@@ -1,10 +1,10 @@
 {
   "metadata": {
     "title": "数学基础知识点",
-    "version": "math_basics_desktop_source_v2",
-    "record_count": 85,
-    "presentation": "subject_chapter_single_item_readonly",
-    "source_note": "由桌面“数学.txt”同步生成；仅做结构化整理，未改写原知识内容。",
+    "version": "math_basics_23_sections_v3",
+    "record_count": 23,
+    "presentation": "four_subjects_numbered_single_item",
+    "source_note": "按用户提供的桌面“数学.txt”原文结构同步；每个编号标题为一页，括号分点保留在同一页。",
     "subjects": [
       {
         "source": "高数",
@@ -15,43 +15,43 @@
             "key": "calculus-1",
             "label": "函数、极限、连续",
             "description": "",
-            "count": 4
+            "count": 1
           },
           {
             "key": "calculus-2",
             "label": "一元函数微分学",
             "description": "",
-            "count": 3
+            "count": 1
           },
           {
             "key": "calculus-3",
             "label": "一元函数积分学",
             "description": "",
-            "count": 4
+            "count": 1
           },
           {
             "key": "calculus-4",
             "label": "多元函数微分学",
             "description": "",
-            "count": 3
+            "count": 1
           },
           {
             "key": "calculus-5",
             "label": "多元函数积分学",
             "description": "",
-            "count": 2
+            "count": 1
           },
           {
             "key": "calculus-6",
             "label": "常微分方程",
             "description": "",
-            "count": 0
+            "count": 1
           },
           {
             "key": "calculus-7",
             "label": "无穷级数",
             "description": "",
-            "count": 7
+            "count": 1
           }
         ]
       },
@@ -64,37 +64,37 @@
             "key": "linear-algebra-1",
             "label": "行列式",
             "description": "",
-            "count": 3
+            "count": 1
           },
           {
             "key": "linear-algebra-2",
             "label": "矩阵",
             "description": "",
-            "count": 8
+            "count": 1
           },
           {
             "key": "linear-algebra-3",
             "label": "向量",
             "description": "",
-            "count": 9
+            "count": 1
           },
           {
             "key": "linear-algebra-4",
             "label": "线性方程组",
             "description": "",
-            "count": 3
+            "count": 1
           },
           {
             "key": "linear-algebra-5",
             "label": "矩阵的相似及化简",
             "description": "",
-            "count": 5
+            "count": 1
           },
           {
             "key": "linear-algebra-6",
             "label": "二次型",
             "description": "",
-            "count": 6
+            "count": 1
           }
         ]
       },
@@ -107,31 +107,31 @@
             "key": "probability-statistics-1",
             "label": "概率论的基本概念",
             "description": "",
-            "count": 3
+            "count": 1
           },
           {
             "key": "probability-statistics-2",
             "label": "随机变量及其分布",
             "description": "",
-            "count": 6
+            "count": 1
           },
           {
             "key": "probability-statistics-3",
             "label": "多维随机变量的分布",
             "description": "",
-            "count": 0
+            "count": 1
           },
           {
             "key": "probability-statistics-4",
             "label": "随机变量的数字特征",
             "description": "",
-            "count": 2
+            "count": 1
           },
           {
             "key": "probability-statistics-5",
             "label": "大数定律和中心极限定理",
             "description": "",
-            "count": 0
+            "count": 1
           },
           {
             "key": "probability-statistics-6",
@@ -143,19 +143,19 @@
             "key": "probability-statistics-7",
             "label": "参数估计",
             "description": "",
-            "count": 3
+            "count": 1
           },
           {
             "key": "probability-statistics-8",
             "label": "假设检验",
             "description": "",
-            "count": 7
+            "count": 1
           },
           {
             "key": "probability-statistics-9",
             "label": "回归分析",
             "description": "",
-            "count": 0
+            "count": 1
           }
         ]
       },
@@ -168,7 +168,7 @@
             "key": "applications-1",
             "label": "人工智能的数学基础",
             "description": "",
-            "count": 6
+            "count": 1
           }
         ]
       }
@@ -179,8 +179,8 @@
       "id": 1,
       "stableId": "MATH-001",
       "uid": "math-source-1",
-      "title": "奇*奇=偶，奇*偶=奇，偶*偶=偶",
-      "content": "",
+      "title": "函数、极限、连续",
+      "content": "（1）奇*奇=偶，偶*偶=偶，奇*偶=奇\n  奇+奇=奇，偶+偶=偶，奇+偶一般是非奇非偶\n  连续的奇函数的原函数一定是偶函数，连续的偶函数的原函数仅有一个是奇函数\n（2）数列收敛必有界，且子数列必收敛\n（3）洛必达法则可能失效，即求导后极限震荡不存在  无法得到原极限不存在",
       "subject": "calculus",
       "chapter": "calculus-1"
     },
@@ -188,755 +188,197 @@
       "id": 2,
       "stableId": "MATH-002",
       "uid": "math-source-2",
-      "title": "连续的奇函数的原函数一定是偶函数，连续的偶函数的原函数仅有一个是奇函数",
-      "content": "",
+      "title": "一元函数微分学",
+      "content": "（1）严格单调函数必有反函数，且与原函数保持同向单调\n  但有反函数的函数不一定是单调函数（定义域可能不连续）\n（2）三大中值定理共同条件：闭区间连续，开区间可导，至少存在一点满足\n（3）驻点：一阶导数为0\n  可能极值点：驻点、导数不存在的点（最值还要考虑边界点）\n  凹凸性：二阶导>0为凹，二阶导<0为凸\n  拐点：该点连续，二阶导为0，且两侧变号，二阶导不存在的点也可能是",
       "subject": "calculus",
-      "chapter": "calculus-1"
+      "chapter": "calculus-2"
     },
     {
       "id": 3,
       "stableId": "MATH-003",
       "uid": "math-source-3",
-      "title": "洛必达法则可能失效，即求导后极限不存在无法得到原极限不存在",
-      "content": "",
+      "title": "一元函数积分学",
+      "content": "（1）不定积分存在定理\n  连续函数必有原函数\n  含有第一类间断点的一定没有\n  含有第二类间断点的可能有\n（2）定积分存在定理\n  连续\n  单调\n  有界且只有有限个间断点\n（3）原函数存在（不定积分存在） 与 定积分存在不能互推\n  有第一类间断点的函数定积分存在，但是原函数不存在\n（4）f连续，变限积分可导\n  f只是可积不连续，变限积分连续，不一定可导\n（5）定积分公式又称为牛顿——莱布尼茨公式\n  定积分的近似计算方法——矩形法、梯形法、抛物线法",
       "subject": "calculus",
-      "chapter": "calculus-1"
+      "chapter": "calculus-3"
     },
     {
       "id": 4,
       "stableId": "MATH-004",
       "uid": "math-source-4",
-      "title": "数列收敛必有界，且子数列必收敛",
-      "content": "",
+      "title": "多元函数微分学",
+      "content": "（1）偏导数连续——可微——连续、偏导数存在（这两者不可互推）\n（2）梯度是偏导数组成的向量，方向指向函数增长最快方向，模为方向导数的最大值\n  方向导数等于梯度点乘单位方向向量\n（3）二重极限存在，两个累次极限不一定存在\n  两个累次极限都存在且相等，二重极限也不一定存在\n  若二重极限存在，且两个累次极限都存在，则三者一定相等\n（4）二阶混合偏导数连续，则混合偏导相等\n  不连续时，不一定相等",
       "subject": "calculus",
-      "chapter": "calculus-1"
+      "chapter": "calculus-4"
     },
     {
       "id": 5,
       "stableId": "MATH-005",
       "uid": "math-source-5",
-      "title": "严格单调函数必有反函数，且与原函数保持同向单调，但有反函数的函数不一定是单调函数",
-      "content": "",
+      "title": "多元函数积分学",
+      "content": "（1）重积分可表示面积、质量、质心、转动惯量、引力等连续量\n（2）第一类曲线积分（对弧长）与方向无关\n  第二类曲线积分（对坐标）与方向有关",
       "subject": "calculus",
-      "chapter": "calculus-2"
+      "chapter": "calculus-5"
     },
     {
       "id": 6,
       "stableId": "MATH-006",
       "uid": "math-source-6",
-      "title": "三大中值定理共同条件：闭区间连续，开区间可导，至少存在一点",
-      "content": "",
+      "title": "常微分方程",
+      "content": "（1）n阶的通解含有且仅含有n个相互独立的任意常数\n（2）通解不一定包含全部解\n（3）非线性微分方程没有叠加定理",
       "subject": "calculus",
-      "chapter": "calculus-2"
+      "chapter": "calculus-6"
     },
     {
       "id": 7,
       "stableId": "MATH-007",
       "uid": "math-source-7",
-      "title": "驻点：一阶导数为0",
-      "content": "凹凸性：二阶导>0为凹，二阶导<0为凸\n拐点：二阶导为0，且两侧变号，二阶导不存在的点也可能是",
+      "title": "无穷级数",
+      "content": "（1）级数收敛的必要条件就是极限趋于0，极限不趋于0一定发散\n（2）加括号提高收敛性，加绝对值提高发散性\n（3）正项级数判别：比较判别、比值判别、根值判别（极限为1时失效）\n（4）交错级数：极限趋于0且单调递减，则一定收敛\n  莱布尼茨判别、充分条件\n（5）收敛加减收敛=收敛，收敛加减发散=发散，发散加减发散=不确定\n  绝对加减绝对=绝对，绝对加减条件=条件，条件加减条件=不确定\n  绝对乘以绝对=绝对\n（6）绝对收敛=正、负两部分各自收敛\n  条件收敛=正、负两部分各自发散，靠抵消才收敛\n（7）收敛半径-收敛区间（开区间）-收敛域（考虑端点）\n（8）幂级数在收敛区间，任意阶可导，任意阶可积\n  收敛半径不变，区间内均绝对收敛，但端点处的敛散性可能变化",
       "subject": "calculus",
-      "chapter": "calculus-2"
+      "chapter": "calculus-7"
     },
     {
       "id": 8,
       "stableId": "MATH-008",
       "uid": "math-source-8",
-      "title": "不定积分存在定理",
-      "content": "连续函数必有原函数\n第一类间断点的一定没有\n第二类间断点的可能有",
-      "subject": "calculus",
-      "chapter": "calculus-3"
+      "title": "行列式",
+      "content": "（1）逆序数（逐个看，每个后面有几个更小的，加起来）\n（2）余子式M、代数余子式A\n（3）范德蒙德行列式的第一行都为1\n（4）转置不改变行列式的值",
+      "subject": "linear-algebra",
+      "chapter": "linear-algebra-1"
     },
     {
       "id": 9,
       "stableId": "MATH-009",
       "uid": "math-source-9",
-      "title": "定积分存在定理",
-      "content": "连续\n单调\n有界且只有有限个间断点",
-      "subject": "calculus",
-      "chapter": "calculus-3"
+      "title": "矩阵",
+      "content": "（1）非奇异矩阵即n阶方阵A的行列式不为0，可逆，满秩\n（2）矩阵乘法一般不满足交换律；A、B可逆，A+B不一定可逆\n（3）矩阵的秩等于行秩等于列秩\n（4）初等行、列变换不改变矩阵的秩\n（5）矩阵等价即同型且秩相同\n（6）对称矩阵，反对称矩阵（对角线全为0），正交矩阵\n（7）任何矩阵都可通过初等行变换转换为行阶梯形\n  任何可逆矩阵可通过初等行变换转换为单位矩阵",
+      "subject": "linear-algebra",
+      "chapter": "linear-algebra-2"
     },
     {
       "id": 10,
       "stableId": "MATH-010",
       "uid": "math-source-10",
-      "title": "变限积分只要存在必然连续",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-3"
+      "title": "向量",
+      "content": "（1）含有零向量或者成比例向量的向量组必线性相关\n（2）线性相关的充要条件是向量组中 至少有一个向量 可以由其余n-1个向量线性表出\n  线性无关的充要条件是向量组中 任意一个向量  都不能被其余n-1向量线性表出\n  （向量数大于1，如果只有一个向量，则0向量线性相关，非0则线性无关\n（3）线性无关向量组加入一个向量后线性相关，则新向量可由原向量组线性表示，且表示式唯一\n（4）秩等于向量个数则线性无关，小于向量个数则线性相关\n（5）少表多，则多的线性相关\n  如果向量组可以被无关向量组表示，则向量个数不超过无关组\n（6）部分相关则整体相关；整体无关则部分无关\n（7）原来无关，延长必无关；原来相关，缩短必相关\n（8）非零正交向量组一定是线性无关，线性无关不一定正交\n（9）正交矩阵：逆矩阵也是正交矩阵，且行列式的值为1或-1\n  A、B正交矩阵，那么AB也是正交矩阵\n  充要条件是任意两个行（列）向量都正交且为单位向量\n（10）初等矩阵：相加一定不是初等矩阵，相乘不一定是初等矩阵",
+      "subject": "linear-algebra",
+      "chapter": "linear-algebra-3"
     },
     {
       "id": 11,
       "stableId": "MATH-011",
       "uid": "math-source-11",
-      "title": "定积分公式又称为牛顿——莱布尼茨公式",
-      "content": "矩形法是定积分的近似计算方法",
-      "subject": "calculus",
-      "chapter": "calculus-3"
+      "title": "线性方程组",
+      "content": "（1）极大无关组不唯一，但所含向量个数等于秩\n  向量组的任意向量都可以被极大线性无关组表示\n（2）齐次线性方程组\n  r(A)=n\t只有零解\t线性无关\n  r(A)<n\t有非零解\t线性相关\n（3）非齐次线性方程组\n  无穷多解\tr(A)=r(A,b)<n\n  唯一解\tr(A)=r(A,b)=n\n  无解\t\tr(A)！=r(A,b)\n（4）行阶梯形中，首元对应的列向量线性无关\n  求基础解系：自由向量依次取为1其余为0\n  基础解系里面的向量天然线性无关，个数=n-秩",
+      "subject": "linear-algebra",
+      "chapter": "linear-algebra-4"
     },
     {
       "id": 12,
       "stableId": "MATH-012",
       "uid": "math-source-12",
-      "title": "偏导数连续>可微>连续且偏导数存在，反向不成立且连续和偏导数存在不可互推",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-4"
+      "title": "矩阵的相似及化简",
+      "content": "（1）矩阵相似的必要条件：特征多项式相等，行列式相等，特征值相等，秩相等，特征向量一般不同\n  相似矩阵同时是否可逆，是否可相似对角化\n（2）矩阵和转置矩阵的特征值相同，但对应的特征向量一般不同\n  两者不一定相似\n（3）不同特征值的特征向量一定线性无关，同一特征值的特征向量不一定线性无关\n（4）特征值相同推不出相似\n  实对称矩阵特征值相同——相似且合同\n  相似的充分条件：特征值相同且都能相似对角化\n  可相似对角化的充分条件：有n个不同的特征值或者为实对称矩阵\n（5）实对称矩阵：\n    必有n个线性无关的特征向量\n    必可相似对角化\n    特征值为实数，不同特征值对应的特征向量相互正交\n    存在正交矩阵，正交相似对角化",
+      "subject": "linear-algebra",
+      "chapter": "linear-algebra-5"
     },
     {
       "id": 13,
       "stableId": "MATH-013",
       "uid": "math-source-13",
-      "title": "梯度是偏导数组成的向量，方向指向函数增长最快方向，模为方向导数的最大值",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-4"
+      "title": "二次型",
+      "content": "（1）标准型：只含平方项，不唯一\n  规范型：标准型基础上系数只取-1、0、1，唯一\n（2）实二次型正负惯性指数唯一\n（3）正定矩阵：特征值>0，正惯性指数n，各阶顺序主子式>0\n  半正定：特征值大于等于0，至少有一个=0\n  负定、半负定、不定（特征值有正有负）\n（4）正交变换得到的标准型系数是特征值，配方法得到的一般不是\n（5）相似和合同都可以推出等价，但相似和合同不能互推\n  除非实对称矩阵，相似可以推出合同\n（6）实对称矩阵，正负惯性指数分别相等则合同",
+      "subject": "linear-algebra",
+      "chapter": "linear-algebra-6"
     },
     {
       "id": 14,
       "stableId": "MATH-014",
       "uid": "math-source-14",
-      "title": "二重极限存在，两个累次极限不一定存在；",
-      "content": "两个累次极限都存在且相等，二重极限也不一定存在；\n若二重极限存在，且两个累次极限都存在，则三者一定相等。",
-      "subject": "calculus",
-      "chapter": "calculus-4"
+      "title": "概率论的基本概念",
+      "content": "（1）互斥是交集为0，对立（互逆）是在此基础上相加为1\n  对立一定互斥，互斥不一定对立\n（2）概率为0、1的事件与任意事件相互独立\n（3）A、B独立，则它们的对立事件之间也相互独立\n（4）独立与互斥一般不同时成立",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-1"
     },
     {
       "id": 15,
       "stableId": "MATH-015",
       "uid": "math-source-15",
-      "title": "重积分可表示质量、质心、转动惯量、引力、面积等连续量",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-5"
+      "title": "随机变量及其分布",
+      "content": "（1）分布函数：\t单调不减；有界性，负无穷为0，正无穷为1；右连续\n（2）若X连续，那么F(X)服从U(0,1)\n（3）柯西分布的期望和方差都不存在，容易出现极端大值\n（4）概率密度函数非负可积分，不一定连续，积分为1\n  连续型随机变量的分布函数一定连续\n（5）几何分布和指数分布均具有无记忆性\n如何判断仍然为连续型的分布函数和概率密度函数",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-2"
     },
     {
       "id": 16,
       "stableId": "MATH-016",
       "uid": "math-source-16",
-      "title": "第一类曲线积分（对弧长）与方向无关，第二类曲线积分（对坐标）与方向有关",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-5"
+      "title": "多维随机变量的分布",
+      "content": "（1）联合分布函数：分别单调不减、边界极限为 0 或 1、对 x、y 右连续；\n  联合可推边缘，边缘一般推不出联合\n（2）二维正态的边缘分布是正态；但两个边缘是正态，联合未必是二维正态\n（3）联合密度非负，全平面二重积分等于 1",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-3"
     },
     {
       "id": 17,
       "stableId": "MATH-017",
       "uid": "math-source-17",
-      "title": "级数收敛的必要条件就是极限趋于0，极限不趋于0一定发散",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-7"
+      "title": "随机变量的数字特征",
+      "content": "（1）离散型期望：级数绝对收敛，期望存在\n  连续型期望：反常积分绝对收敛，期望存在\n（2）独立一定不相关；不相关不一定独立。二维正态：独立 ⇔ 不相关",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-4"
     },
     {
       "id": 18,
       "stableId": "MATH-018",
       "uid": "math-source-18",
-      "title": "加括号提高收敛性，加绝对值提高发散性",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-7"
+      "title": "大数定律和中心极限定理",
+      "content": "（1）切比雪夫不等式，注意是什么变量的期望和方差\n（2）中心极限定理：独立同分布，期望方差存在",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-5"
     },
     {
       "id": 19,
       "stableId": "MATH-019",
       "uid": "math-source-19",
-      "title": "正项级数判别：比较判别、比值判别、根值判别",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-7"
+      "title": "统计及其抽样分布",
+      "content": "（1）统计量不能含有未知参数\n（2）t分布：对称，自由度越大越接近标准正态",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-6"
     },
     {
       "id": 20,
       "stableId": "MATH-020",
       "uid": "math-source-20",
-      "title": "交错级数：极限趋于0且单调递减，则一定收敛（莱布尼茨判别）",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-7"
+      "title": "参数估计",
+      "content": "（1）无偏估计\n（2）有效性：基于无偏估计的基础上，方差更小的有效性更好\n（3）一致性：样本容量充分大时，估计量依概率收敛到真实参数\n  无偏是小样本性质，一致性是大样本性质\n（4）极大似然估计是求似然函数的最大值点，注意额外的约束产生的边界\n  极大似然估计不一定是无偏估计",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-7"
     },
     {
       "id": 21,
       "stableId": "MATH-021",
       "uid": "math-source-21",
-      "title": "收敛加减收敛=收敛，收敛加减发散=发散，发散加减发散=不确定",
-      "content": "绝对加减绝对=绝对，绝对加减条件=条件，条件加减条件=不确定\n绝对乘以绝对=绝对",
-      "subject": "calculus",
-      "chapter": "calculus-7"
+      "title": "假设检验",
+      "content": "（1）等号只能出现在原假设，不能出现在备择假设\n（2）显著性水平越大，拒绝域越大，越容易拒绝原假设\n（3）显著性水平是犯第一类错误的概率，即弃真的错误\n  并不是实际的概率，而是设定的上限\n（4）样本容量上升，则犯两类错误的概率都下降\n  样本容量恒定，则两类错误此消彼长\n（5）p值越小，拒绝原假设的理由越充分，p<显著性水平则拒绝原假设\n（6）大样本时，样本方差可以近似代替总体方差",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-8"
     },
     {
       "id": 22,
       "stableId": "MATH-022",
       "uid": "math-source-22",
-      "title": "收敛半径-收敛区间-收敛域（考虑端点）",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-7"
+      "title": "回归分析",
+      "content": "（1）决定系数R^2越大，残差平方和越小，拟合效果越好\n  r为0，并不代表没有关系，只是没有线性关系\n（2）最小二乘",
+      "subject": "probability-statistics",
+      "chapter": "probability-statistics-9"
     },
     {
       "id": 23,
       "stableId": "MATH-023",
       "uid": "math-source-23",
-      "title": "幂级数在收敛区间，任意阶可导，任意阶可积",
-      "content": "",
-      "subject": "calculus",
-      "chapter": "calculus-7"
-    },
-    {
-      "id": 24,
-      "stableId": "MATH-024",
-      "uid": "math-source-24",
-      "title": "逆序数",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-1"
-    },
-    {
-      "id": 25,
-      "stableId": "MATH-025",
-      "uid": "math-source-25",
-      "title": "余子式M、代数余子式A",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-1"
-    },
-    {
-      "id": 26,
-      "stableId": "MATH-026",
-      "uid": "math-source-26",
-      "title": "范德蒙德行列式的第一行都为1",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-1"
-    },
-    {
-      "id": 27,
-      "stableId": "MATH-027",
-      "uid": "math-source-27",
-      "title": "非奇异矩阵即n阶方阵A的行列式不为0",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 28,
-      "stableId": "MATH-028",
-      "uid": "math-source-28",
-      "title": "A、B可逆，A+B不一定可逆，只有方阵是存在可逆的可能的",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 29,
-      "stableId": "MATH-029",
-      "uid": "math-source-29",
-      "title": "矩阵乘法一般不满足交换律",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 30,
-      "stableId": "MATH-030",
-      "uid": "math-source-30",
-      "title": "矩阵的秩等于行秩等于列秩",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 31,
-      "stableId": "MATH-031",
-      "uid": "math-source-31",
-      "title": "初等变换不改变矩阵的秩",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 32,
-      "stableId": "MATH-032",
-      "uid": "math-source-32",
-      "title": "矩阵等价即同型且秩相同",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 33,
-      "stableId": "MATH-033",
-      "uid": "math-source-33",
-      "title": "对称矩阵，反对称矩阵，正交矩阵",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 34,
-      "stableId": "MATH-034",
-      "uid": "math-source-34",
-      "title": "任何矩阵都可以转换为阶梯型矩阵，任何可逆矩阵都能转换为单位矩阵",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-2"
-    },
-    {
-      "id": 35,
-      "stableId": "MATH-035",
-      "uid": "math-source-35",
-      "title": "含有零向量或者成比例向量的向量组必线性相关",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 36,
-      "stableId": "MATH-036",
-      "uid": "math-source-36",
-      "title": "线性相关的充要条件是向量组中 至少有一个向量 可以由其余n-1个向量线性表出",
-      "content": "线性无关的充要条件是向量组中 任意一个向量  都不能被其余n-1向量线性表出",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 37,
-      "stableId": "MATH-037",
-      "uid": "math-source-37",
-      "title": "线性无关向量组加入一个向量后线性相关，则新向量可由原向量组线性表示，且表示式唯一",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 38,
-      "stableId": "MATH-038",
-      "uid": "math-source-38",
-      "title": "秩等于向量个数则线性无关，小于向量个数则线性相关",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 39,
-      "stableId": "MATH-039",
-      "uid": "math-source-39",
-      "title": "少表多，多相关",
-      "content": "无关被表，个数不多",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 40,
-      "stableId": "MATH-040",
-      "uid": "math-source-40",
-      "title": "部分相关则整体相关；整体无关则部分无关",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 41,
-      "stableId": "MATH-041",
-      "uid": "math-source-41",
-      "title": "原来无关，延长必无关；原来相关，缩短必相关",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 42,
-      "stableId": "MATH-042",
-      "uid": "math-source-42",
-      "title": "非零正交向量组一定是线性无关组",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 43,
-      "stableId": "MATH-043",
-      "uid": "math-source-43",
-      "title": "正交矩阵：逆矩阵也是正交矩阵，且行列式的值为1或-1",
-      "content": "A、B正交矩阵，那么AB也是正交矩阵\n充要条件是任意两个行（列）向量都正交且为单位向量",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-3"
-    },
-    {
-      "id": 44,
-      "stableId": "MATH-044",
-      "uid": "math-source-44",
-      "title": "极大无关组不唯一，但所含向量个数等于秩，且向量组的任意向量都可以被极大线性无关组表示",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-4"
-    },
-    {
-      "id": 45,
-      "stableId": "MATH-045",
-      "uid": "math-source-45",
-      "title": "齐次线性方程组",
-      "content": "线性无关\t只有零解\t\tr(A)=n\n线性相关\t有非零解\t\tr(A)<n",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-4"
-    },
-    {
-      "id": 46,
-      "stableId": "MATH-046",
-      "uid": "math-source-46",
-      "title": "非齐次线性方程组",
-      "content": "无穷多解\tr(A)=r(A,b)<n\n唯一解\t\tr(A)=r(A,b)=n\n无解\t\tr(A)+1=r(A,b)",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-4"
-    },
-    {
-      "id": 47,
-      "stableId": "MATH-047",
-      "uid": "math-source-47",
-      "title": "矩阵相似则特征多项式相等，行列式相等，特征值相等，秩相等，特征向量一般不一样",
-      "content": "同时是否可逆，是否可相似对角化",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-5"
-    },
-    {
-      "id": 48,
-      "stableId": "MATH-048",
-      "uid": "math-source-48",
-      "title": "特征值相同推不出相似，但两个实对称矩阵特征值相同可以推出相似并且合同",
-      "content": "相似的充分条件：特征值相同且都能对角化\n对角化的充分条件：有n个不同的特征值或者为实对称矩阵",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-5"
-    },
-    {
-      "id": 49,
-      "stableId": "MATH-049",
-      "uid": "math-source-49",
-      "title": "不同特征值的特征向量一定线性无关，同一特征值的特征向量不一定线性无关",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-5"
-    },
-    {
-      "id": 50,
-      "stableId": "MATH-050",
-      "uid": "math-source-50",
-      "title": "实对称矩阵：必有n个线性无关的特征向量",
-      "content": "必可相似对角化\n特征值为实数，不同特征值对应的特征向量相互正交\n存在正交矩阵，相似对角化",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-5"
-    },
-    {
-      "id": 51,
-      "stableId": "MATH-051",
-      "uid": "math-source-51",
-      "title": "矩阵和转置矩阵的特征值相同，但对应的特征向量一般不同",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-5"
-    },
-    {
-      "id": 52,
-      "stableId": "MATH-052",
-      "uid": "math-source-52",
-      "title": "标准型：只含平方项，不唯一",
-      "content": "规范型：标准型基础上系数只取-1、0、1，唯一",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-6"
-    },
-    {
-      "id": 53,
-      "stableId": "MATH-053",
-      "uid": "math-source-53",
-      "title": "正负惯性指数唯一",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-6"
-    },
-    {
-      "id": 54,
-      "stableId": "MATH-054",
-      "uid": "math-source-54",
-      "title": "正定矩阵：特征值都大于0，正惯性指数n，各阶顺势主子式全大于0",
-      "content": "半正定：特征值大于等于0，至少有一个等于0\n负定、半负定、不定",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-6"
-    },
-    {
-      "id": 55,
-      "stableId": "MATH-055",
-      "uid": "math-source-55",
-      "title": "正交变换得到的标准型的系数是特征值，配方法得到的不是",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-6"
-    },
-    {
-      "id": 56,
-      "stableId": "MATH-056",
-      "uid": "math-source-56",
-      "title": "相似和合同都可以推出等价，但相似和合同不能互推（除非是实对称矩阵，相似可以推出合同）",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-6"
-    },
-    {
-      "id": 57,
-      "stableId": "MATH-057",
-      "uid": "math-source-57",
-      "title": "实对称矩阵，正负惯性指数相等则合同",
-      "content": "",
-      "subject": "linear-algebra",
-      "chapter": "linear-algebra-6"
-    },
-    {
-      "id": 58,
-      "stableId": "MATH-058",
-      "uid": "math-source-58",
-      "title": "互斥是交集为0，对立（互逆）是在此基础上相加规律为1",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-1"
-    },
-    {
-      "id": 59,
-      "stableId": "MATH-059",
-      "uid": "math-source-59",
-      "title": "概率为0、1的事件与任意事件相互独立",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-1"
-    },
-    {
-      "id": 60,
-      "stableId": "MATH-060",
-      "uid": "math-source-60",
-      "title": "A、B独立，则彼此的对立事件也独立",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-1"
-    },
-    {
-      "id": 61,
-      "stableId": "MATH-061",
-      "uid": "math-source-61",
-      "title": "分布函数：\t单调不减",
-      "content": "有界性，负无穷为0，正无穷为1\n右连续",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-2"
-    },
-    {
-      "id": 62,
-      "stableId": "MATH-062",
-      "uid": "math-source-62",
-      "title": "若X连续，那么其分布函数服从U(0,1)",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-2"
-    },
-    {
-      "id": 63,
-      "stableId": "MATH-063",
-      "uid": "math-source-63",
-      "title": "柯西分布的期望和方差都不存在，有很多较大的极端值",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-2"
-    },
-    {
-      "id": 64,
-      "stableId": "MATH-064",
-      "uid": "math-source-64",
-      "title": "如何判断仍然为连续型的分布函数和概率密度函数",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-2"
-    },
-    {
-      "id": 65,
-      "stableId": "MATH-065",
-      "uid": "math-source-65",
-      "title": "概率密度函数非负可积分，不一定连续，积分为1",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-2"
-    },
-    {
-      "id": 66,
-      "stableId": "MATH-066",
-      "uid": "math-source-66",
-      "title": "连续型随机变量的分布函数一定是连续函数",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-2"
-    },
-    {
-      "id": 67,
-      "stableId": "MATH-067",
-      "uid": "math-source-67",
-      "title": "离散型随机变量若级数收敛，则期望存在",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-4"
-    },
-    {
-      "id": 68,
-      "stableId": "MATH-068",
-      "uid": "math-source-68",
-      "title": "独立一定不相关，不相关不一定独立，但如果是联合正态分布则都成立",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-4"
-    },
-    {
-      "id": 82,
-      "stableId": "MATH-082",
-      "uid": "math-source-82",
-      "title": "统计量不得含有未知参数",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-6"
-    },
-    {
-      "id": 69,
-      "stableId": "MATH-069",
-      "uid": "math-source-69",
-      "title": "无偏估计",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-7"
-    },
-    {
-      "id": 70,
-      "stableId": "MATH-070",
-      "uid": "math-source-70",
-      "title": "有效性：基于无偏估计的基础上，方差更小的有效性更好",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-7"
-    },
-    {
-      "id": 71,
-      "stableId": "MATH-071",
-      "uid": "math-source-71",
-      "title": "极大似然估计是求似然函数的最大值点，注意额外的约束产生的边界",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-7"
-    },
-    {
-      "id": 72,
-      "stableId": "MATH-072",
-      "uid": "math-source-72",
-      "title": "等号只能出现在原假设，不能出现在备择假设",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-8"
-    },
-    {
-      "id": 73,
-      "stableId": "MATH-073",
-      "uid": "math-source-73",
-      "title": "显著性水平越大，拒绝域越大，越容易拒绝原假设",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-8"
-    },
-    {
-      "id": 74,
-      "stableId": "MATH-074",
-      "uid": "math-source-74",
-      "title": "显著性水平是犯第一类错误的概率，即弃真的错误",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-8"
-    },
-    {
-      "id": 75,
-      "stableId": "MATH-075",
-      "uid": "math-source-75",
-      "title": "样本容量上升，则犯两类错误的概率都下降",
-      "content": "样本容量恒定，则两类错误此消彼长",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-8"
-    },
-    {
-      "id": 83,
-      "stableId": "MATH-083",
-      "uid": "math-source-83",
-      "title": "p值越小，拒绝原假设的理由越充分，p<显著性水平则拒绝原假设",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-8"
-    },
-    {
-      "id": 84,
-      "stableId": "MATH-084",
-      "uid": "math-source-84",
-      "title": "显著性水平越大，拒绝域越大，更容易拒绝原假设",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-8"
-    },
-    {
-      "id": 85,
-      "stableId": "MATH-085",
-      "uid": "math-source-85",
-      "title": "大样本时，样本方差可以近似代替总体方差",
-      "content": "",
-      "subject": "probability-statistics",
-      "chapter": "probability-statistics-8"
-    },
-    {
-      "id": 76,
-      "stableId": "MATH-076",
-      "uid": "math-source-76",
-      "title": "梯度下降算法：沿着负梯度方向更新参数，使目标函数下降（机器学习中无约束数据优化的核心方法）",
-      "content": "",
-      "subject": "applications",
-      "chapter": "applications-1"
-    },
-    {
-      "id": 77,
-      "stableId": "MATH-077",
-      "uid": "math-source-77",
-      "title": "无约束优化算法（是否有约束条件）：梯度下降法、牛顿法、最小二乘法",
-      "content": "",
-      "subject": "applications",
-      "chapter": "applications-1"
-    },
-    {
-      "id": 78,
-      "stableId": "MATH-078",
-      "uid": "math-source-78",
-      "title": "多层感知机非常适合处理表格数据",
-      "content": "",
-      "subject": "applications",
-      "chapter": "applications-1"
-    },
-    {
-      "id": 79,
-      "stableId": "MATH-079",
-      "uid": "math-source-79",
-      "title": "CNN含有卷积层和池化层，不是循环神经网络",
-      "content": "卷积层负责提取局部特征，池化层负责降维和增强平移不变性\nRNN处理序列，CNN更常用于图像和局部特征提取",
-      "subject": "applications",
-      "chapter": "applications-1"
-    },
-    {
-      "id": 80,
-      "stableId": "MATH-080",
-      "uid": "math-source-80",
-      "title": "学习率太大可能震荡甚至发散，学习率太小会收敛很慢",
-      "content": "",
-      "subject": "applications",
-      "chapter": "applications-1"
-    },
-    {
-      "id": 81,
-      "stableId": "MATH-081",
-      "uid": "math-source-81",
-      "title": "梯度法计算简单但可能慢，牛顿法收敛快但计算量大",
-      "content": "",
+      "title": "人工智能的数学基础",
+      "content": "（1）梯度下降算法：沿着负梯度方向更新参数，使目标函数下降（机器学习中无约束数据优化的核心方法）\n（2）无约束优化算法（是否有约束条件）：梯度下降法、牛顿法、最小二乘法\n（3）多层感知机非常适合处理表格数据\n（4）CNN含有卷积层和池化层，不是循环神经网络\n  卷积层负责提取局部特征，池化层负责降维和增强平移不变性\n  RNN处理序列，CNN更常用于图像和局部特征提取\n（5）学习率太大可能震荡甚至发散，学习率太小会收敛很慢\n（6）梯度法计算简单但可能慢，牛顿法收敛快但计算量大",
       "subject": "applications",
       "chapter": "applications-1"
     }

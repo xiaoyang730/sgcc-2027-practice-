@@ -183,6 +183,11 @@ dialog::backdrop { background: rgba(13,32,29,.45); backdrop-filter: blur(3px); }
 .editor-input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; background: #fbfdfc; color: var(--ink); }
 .editor-textarea:focus, .editor-input:focus { outline: 2px solid #8fc5be; outline-offset: 1px; }
 .knowledge-tools { justify-content: flex-end; }
+.compact-hero { padding-block: 22px; }
+.knowledge-manage { position: relative; }
+.knowledge-manage summary { list-style: none; cursor: pointer; }
+.knowledge-manage summary::-webkit-details-marker { display: none; }
+.knowledge-manage-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; margin-top: 8px; }
 .editor-inline-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; }
 .editor-actions { grid-template-columns: 1.2fr 1fr; margin-top: 6px; }
 
@@ -205,6 +210,7 @@ dialog::backdrop { background: rgba(13,32,29,.45); backdrop-filter: blur(3px); }
   .toolbar { align-items: flex-start; }
   .toolbar-right { width: 100%; justify-content: space-between; }
   .knowledge-tools { justify-content: flex-start; }
+  .knowledge-manage-actions { justify-content: flex-start; }
   .quick-actions { grid-template-columns: 1fr; }
   .question-head { display: grid; }
   .question-tools { justify-content: flex-start; }

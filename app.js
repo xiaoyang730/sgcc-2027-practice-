@@ -2,11 +2,12 @@ const DATA_URL = './data/questions.json?v=20';
 const COMPUTER_BASICS_URL = './data/computer-basics.json?v=25';
 const COMPUTER_QUIZ_URL = './data/computer-quiz.json';
 const POWER_SYSTEM_BASICS_URL = './data/power-system-basics.json?v=26';
-const MATH_BASICS_URL = './data/math-basics.json?v=24';
+const MATH_BASICS_URL = './data/math-basics.json?v=27';
 const REVIEW_TOPICS_URL = './data/review-topics.json';
 const STORAGE_KEY = 'sgcc-question-progress-v1';
 const COMPUTER_BASICS_DEFAULT_VERSION = 'computer_basics_24_chapters_v3';
 const POWER_SYSTEM_BASICS_DEFAULT_VERSION = 'power_system_basics_24_chapters_v3';
+const MATH_BASICS_DEFAULT_VERSION = 'math_basics_23_sections_v3';
 const REVIEW_CATEGORY_ORDER = ['单选', '多选两选', '多选三选', '多选全选', '判断对', '判断错'];
 const PRACTICE_CATEGORY_ORDER = ['单选题', '多选题', '判断题'];
 const SINGLE_CHOICE_REVIEW_PARTS = [
@@ -165,6 +166,7 @@ function normalizeKnowledgeItems(items, defaultItems = [], moduleKey = 'computer
 function getKnowledgeDefaultVersion(key) {
   if (key === 'computer') return COMPUTER_BASICS_DEFAULT_VERSION;
   if (key === 'powerSystem') return POWER_SYSTEM_BASICS_DEFAULT_VERSION;
+  if (key === 'math') return MATH_BASICS_DEFAULT_VERSION;
   return null;
 }
 
@@ -339,7 +341,7 @@ function renderHome() {
       </button>
       <button class="mode-card" id="mathBasics">
         <span class="mode-icon">数</span><h3>数学基础（${mathBasics.length}条）</h3>
-        <p>按高数、线代、概率论和应用实践4类连续学习；支持手机编辑。</p>
+        <p>按高数、线代、概率论和应用实践4类学习，每个编号知识点一页。</p>
       </button>
     </section>
     <div class="section-title"><div><h2>快速入口</h2><p>按错误频率优先</p></div></div>
@@ -416,18 +418,14 @@ function renderMathSubjects() {
     const count = mathBasics.filter(item => item.subject === subject.key).length;
     return `<button class="category-card knowledge-chapter-card" data-math-subject="${subject.key}" ${count ? '' : 'disabled'}>
       <div class="category-top"><h3>${escapeHtml(subject.label)}</h3><span class="category-count">${count}条</span></div>
-      <p class="knowledge-chapter-description">点击后直接逐条学习</p>
     </button>`;
   }).join('');
   app.innerHTML = `
-    <section class="hero"><p class="eyebrow">数学基础</p><h1>选择学习分类</h1><p>共${mathBasics.length}条；只按4个一级分类进入，原章节名称保留为知识点标签。支持手机修改、新增和删除。</p></section>
-    <div class="section-title"><div><h2>4个分类</h2><p>进入后使用上一条、下一条连续学习</p></div></div>
-    <section class="category-grid knowledge-chapter-grid">${cards}</section>
-    <button id="restoreMathKnowledge" class="button button-secondary full-width-button">恢复数学基础默认内容</button>`;
+    <section class="hero compact-hero"><p class="eyebrow">数学基础</p><h1>选择分类</h1><p>4个分类，共${mathBasics.length}个知识点。</p></section>
+    <section class="category-grid knowledge-chapter-grid">${cards}</section>`;
   app.querySelectorAll('[data-math-subject]').forEach(button => button.addEventListener('click', () => {
     renderKnowledgePoint('math', null, 0, button.dataset.mathSubject);
   }));
-  app.querySelector('#restoreMathKnowledge').addEventListener('click', restoreKnowledgeDefaults);
 }
 
 function renderKnowledgeInline(text = '') {
@@ -558,18 +556,27 @@ function renderKnowledgePoint(moduleKey = 'computer', chapterKey = null, chapter
   const moduleIndex = module.items.findIndex(item => item.uid === point.uid);
   view = { ...view, screen: 'knowledge', knowledgeModule: moduleKey, knowledgeSubject: resolvedSubject?.key || null, knowledgeChapter: point.chapter, knowledgeChapterIndex: safeIndex, knowledgeIndex: moduleIndex };
   setHeader(true);
+  const toolbarPills = moduleKey === 'math'
+    ? `<span class="pill">${escapeHtml(resolvedSubject?.label || module.label)}</span><span class="pill">${safeIndex + 1}/${sequence.length}</span>`
+    : `<span class="pill">${module.label}</span><span class="pill">${escapeHtml(pointChapter?.label || '未分类')}</span><span class="pill">${safeIndex + 1}/${sequence.length}</span>`;
+  const knowledgeTools = moduleKey === 'math'
+    ? `<details class="knowledge-manage"><summary class="mini-button">管理</summary><div class="knowledge-manage-actions">
+        <button id="editKnowledge" class="mini-button">修改</button>
+        <button id="insertKnowledge" class="mini-button">插入</button>
+        <button id="deleteKnowledge" class="mini-button danger-mini-button">删除</button>
+        <button id="restoreKnowledge" class="mini-button">恢复默认</button>
+      </div></details>`
+    : `<button id="editKnowledge" class="mini-button">修改本条</button>
+      <button id="insertKnowledge" class="mini-button">在本条后插入</button>
+      <button id="deleteKnowledge" class="mini-button danger-mini-button">删除本条</button>
+      <button id="restoreKnowledge" class="mini-button">恢复默认</button>`;
   app.innerHTML = `
     <div class="toolbar">
-      <div class="toolbar-left"><span class="pill">${module.label}</span>${resolvedSubject ? `<span class="pill">${escapeHtml(resolvedSubject.label)}</span>` : ''}<span class="pill">${escapeHtml(pointChapter?.label || '未分类')}</span><span class="pill">${safeIndex + 1}/${sequence.length}</span></div>
-      <div class="toolbar-right knowledge-tools">
-        <button id="editKnowledge" class="mini-button">修改本条</button>
-        <button id="insertKnowledge" class="mini-button">在本条后插入</button>
-        <button id="deleteKnowledge" class="mini-button danger-mini-button">删除本条</button>
-        <button id="restoreKnowledge" class="mini-button">恢复默认</button>
-      </div>
+      <div class="toolbar-left">${toolbarPills}</div>
+      <div class="toolbar-right knowledge-tools">${knowledgeTools}</div>
     </div>
     <article class="question-card knowledge-card">
-      <div class="question-head"><span class="question-number">${moduleKey === 'math' ? '本分类' : '本章'}第 ${safeIndex + 1} 条</span><span class="difficulty">${escapeHtml(point.custom ? '新增知识点' : (point.stableId || '逐条学习'))}</span></div>
+      <div class="question-head"><span class="question-number">${moduleKey === 'math' ? '第' : '本章第'} ${safeIndex + 1} 条</span>${moduleKey === 'math' && !point.custom ? '' : `<span class="difficulty">${escapeHtml(point.custom ? '新增知识点' : (point.stableId || '逐条学习'))}</span>`}</div>
       <h2>${escapeHtml(point.title)}</h2>
       ${point.content ? `<div class="knowledge-content">${renderKnowledgeContent(point.content)}</div>` : ''}
       <div class="knowledge-nav">
